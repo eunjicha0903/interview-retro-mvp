@@ -60,6 +60,7 @@
 | S1 로그인 | `app/login/`, `app/auth/`, `lib/auth.ts`, `proxy.ts` | 없음 | `app/page.tsx`의 `UserArea` |
 | S2 프로젝트와 질문 적기 | `app/page.tsx`, `app/projects/`, `lib/projects.ts`, `lib/questions.ts`, `components/question-list.tsx` | `…000000_s2_projects_questions.sql` | |
 | S3 카테고리 고르기 | `app/projects/[id]/questions/new/category-field.tsx`, `components/category-badge.tsx`, `lib/categories.ts` | `…000001_s3_category.sql` | `question-form.tsx`, `actions.ts`, `question-list.tsx`, `lib/questions.ts` |
+| S8 카테고리별로 보기 | `components/category-questions.tsx`, `components/category-filter.tsx` | 없음 | `app/page.tsx`, `app/projects/[id]/page.tsx`, `lib/questions.ts` |
 
 - 함께 쓰는 파일: `components/field.tsx`(입력 칸 모양), `lib/supabase/server.ts`(Supabase 접속)
 - SQL은 파일 이름 순서대로 적용한다. S2와 S3은 2026-12-13에 합쳐서 이미 적용했으므로 다시 실행하지 않는다.

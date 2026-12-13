@@ -38,7 +38,7 @@ export async function getMyQuestions({
     .from("questions")
     .select("id, text, category, question_sources!inner(id, round, projects(name))");
   if (projectId) query = query.eq("question_sources.project_id", projectId);
-  if (category) query = query.eq("category", category);
+  if (category) query = query.eq("category", category); // S8
 
   const { data, error } = await query
     .order("created_at", { ascending: false })

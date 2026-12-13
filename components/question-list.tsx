@@ -1,15 +1,14 @@
 import { CategoryBadge } from "@/components/category-badge";
-import type { Category } from "@/lib/categories";
 import type { QuestionListItem } from "@/lib/questions";
 
 export function QuestionList({
   questions,
-  category,
   showProject,
+  emptyText = "아직 적은 질문이 없어요.",
 }: {
   questions: QuestionListItem[] | null;
-  category: Category | null;
   showProject: boolean;
+  emptyText?: string;
 }) {
   if (!questions) {
     return (
@@ -19,13 +18,7 @@ export function QuestionList({
     );
   }
   if (questions.length === 0) {
-    return (
-      <p className="text-sm">
-        {category
-          ? `'${category}' 질문이 아직 없어요.`
-          : "아직 적은 질문이 없어요."}
-      </p>
-    );
+    return <p className="text-sm">{emptyText}</p>;
   }
 
   return (

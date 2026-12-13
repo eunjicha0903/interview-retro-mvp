@@ -1,12 +1,9 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { signOut } from "@/app/auth/actions";
-import { CategoryFilter } from "@/components/category-filter";
-import { QuestionList } from "@/components/question-list";
+import { CategoryQuestions } from "@/components/category-questions";
 import { getCurrentUser } from "@/lib/auth";
-import { toCategory } from "@/lib/categories";
 import { getMyProjects } from "@/lib/projects";
-import { getMyQuestions } from "@/lib/questions";
 
 type Props = PageProps<"/">;
 
@@ -34,7 +31,7 @@ export default function Home({ searchParams }: Props) {
 
       <h2 className="mt-6 mb-3 font-semibold">모든 질문</h2>
       <Suspense fallback={<p className="text-sm">불러오는 중…</p>}>
-        <AllQuestions searchParams={searchParams} />
+        <CategoryQuestions pathname="/" searchParams={searchParams} />
       </Suspense>
     </main>
   );
@@ -93,17 +90,5 @@ async function ProjectList() {
         </li>
       ))}
     </ul>
-  );
-}
-
-async function AllQuestions({ searchParams }: Pick<Props, "searchParams">) {
-  const category = toCategory((await searchParams).category);
-  const questions = await getMyQuestions({ category });
-
-  return (
-    <>
-      <CategoryFilter pathname="/" selected={category} />
-      <QuestionList questions={questions} category={category} showProject />
-    </>
   );
 }

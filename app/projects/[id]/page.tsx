@@ -1,10 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { CategoryFilter } from "@/components/category-filter";
-import { QuestionList } from "@/components/question-list";
-import { toCategory } from "@/lib/categories";
+import { CategoryQuestions } from "@/components/category-questions";
 import { getMyProject } from "@/lib/projects";
-import { getMyQuestions } from "@/lib/questions";
 
 type Props = PageProps<"/projects/[id]">;
 
@@ -23,12 +20,9 @@ export default function ProjectPage(props: Props) {
 
 async function ProjectArea({ params, searchParams }: Props) {
   const { id } = await params;
-  const category = toCategory((await searchParams).category);
 
   const project = await getMyProject(id);
   if (!project) return <p className="my-4">프로젝트를 찾을 수 없어요.</p>;
-
-  const questions = await getMyQuestions({ projectId: project.id, category });
 
   return (
     <>
@@ -43,11 +37,10 @@ async function ProjectArea({ params, searchParams }: Props) {
           질문 적기
         </Link>
       </div>
-      <CategoryFilter pathname={`/projects/${project.id}`} selected={category} />
-      <QuestionList
-        questions={questions}
-        category={category}
-        showProject={false}
+      <CategoryQuestions
+        pathname={`/projects/${project.id}`}
+        projectId={project.id}
+        searchParams={searchParams}
       />
     </>
   );

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { CATEGORIES, type Category } from "@/lib/categories";
 
-// 목록 위의 거르기 버튼이에요. 누르면 주소에 ?category=가 붙어요.
+// S8. 목록 위의 거르기 버튼이에요. 누르면 주소에 ?category=가 붙어요.
 export function CategoryFilter({
   pathname,
   selected,
