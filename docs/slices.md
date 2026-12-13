@@ -18,7 +18,7 @@
 | S2 | 프로젝트를 만들고 면접 직후 새 질문을 적는다 | 🔴 MVP 필수 | 흐름 1 · 지킬 것 3 | [O] |
 | S3 | 질문을 적을 때 카테고리를 고른다 | 🔴 MVP 필수 | 흐름 1 | [O] |
 | S4 | 프로젝트에 회사 규모를 정하고 규모별로 본다 | ⚪ 나중 | 흐름 1 | [ ] |
-| S5 | 다른 면접에서 받은 같은 질문을 기존 질문에 연결한다 | 🔴 MVP 필수 | 흐름 1 · 지킬 것 1 | [ ] |
+| S5 | 다른 면접에서 받은 같은 질문을 기존 질문에 연결한다 | 🔴 MVP 필수 | 흐름 1 · 지킬 것 1 | [O] |
 | S6 | 다음 면접 준비 때 기억나는 단어로 질문을 찾는다 | 🔴 MVP 필수 | 흐름 2 · 지킬 것 2 | [ ] |
 | S7 | 프로젝트 안에서 차수별로 받은 질문을 본다 | ⚪ 나중 | 흐름 2 · 지킬 것 1 | [ ] |
 | S8 | 카테고리별로 질문을 본다 | 🔴 MVP 필수 | 흐름 2 | [O] |
@@ -60,6 +60,7 @@
 | S1 로그인 | `app/login/`, `app/auth/`, `lib/auth.ts`, `proxy.ts` | 없음 | `app/page.tsx`의 `UserArea` |
 | S2 프로젝트와 질문 적기 | `app/page.tsx`, `app/projects/`, `lib/projects.ts`, `lib/questions.ts`, `components/question-list.tsx` | `…000000_s2_projects_questions.sql` | |
 | S3 카테고리 고르기 | `app/projects/[id]/questions/new/category-field.tsx`, `components/category-badge.tsx`, `lib/categories.ts` | `…000001_s3_category.sql` | `question-form.tsx`, `actions.ts`, `question-list.tsx`, `lib/questions.ts` |
+| S5 같은 질문 연결하기 | `app/projects/[id]/questions/new/link/`, `lib/similar-questions.ts`, `lib/source-label.ts` | `…010000_s5_link_question.sql` | `page.tsx`, `question-form.tsx`, `question-list.tsx`, `lib/questions.ts` |
 | S8 카테고리별로 보기 | `components/category-questions.tsx`, `components/category-filter.tsx` | 없음 | `app/page.tsx`, `app/projects/[id]/page.tsx`, `lib/questions.ts` |
 
 - 함께 쓰는 파일: `components/field.tsx`(입력 칸 모양), `lib/supabase/server.ts`(Supabase 접속)
@@ -138,7 +139,7 @@
 - **PRD 기준:** 핵심 흐름 1 · decisions D5
 - **상태:** [ ]
 
-## S5. 다른 면접에서 받은 같은 질문을 기존 질문에 연결한다 · 🔴 MVP 필수 · [ ]
+## S5. 다른 면접에서 받은 같은 질문을 기존 질문에 연결한다 · 🔴 MVP 필수 · [O]
 
 - **도메인 스토리:** [취업준비생]이 → B회사 2차에서 받은 질문을 적다가 {비슷한 기존 질문}을 고른다 → 새 질문이 생기지 않고, 기존 질문에 "B회사 · 2차"가 더해져 받은 횟수가 2회가 된다.
 - **화면**
@@ -155,7 +156,7 @@
   - B회사 프로젝트에서 후보를 고르고 2차를 넣어 저장하면, `/` 목록에 질문이 하나만 있고 "2회 · A회사 1차, B회사 2차"가 보인다.
   - 내가 한 답변을 고쳐 저장하면, 상세에서 고친 답변만 보인다.
 - **PRD 기준:** 핵심 흐름 1 · 지킬 것 1(같은 질문이 둘로 나뉘지 않음) · decisions D2, D3
-- **상태:** [ ]
+- **상태:** [O]
 
 ## S6. 기억나는 단어로 질문을 찾는다 · 🔴 MVP 필수 · [ ]
 

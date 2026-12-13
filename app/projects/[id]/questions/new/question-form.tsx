@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, type ReactNode } from "react";
 import { Field } from "@/components/field";
 import { saveQuestion, type QuestionFormState } from "./actions";
 import { CategoryField } from "./category-field";
@@ -19,7 +19,16 @@ const initialState: QuestionFormState = {
 
 const inputStyle = "w-full rounded border px-3 py-2";
 
-export function QuestionForm({ projectId }: { projectId: string }) {
+export function QuestionForm({
+  projectId,
+  onTextChange,
+  children,
+}: {
+  projectId: string;
+  // S5. 질문 칸의 글자가 바뀔 때 알려 주고, 질문 칸 아래에 children을 보여 줘요.
+  onTextChange?: (text: string) => void;
+  children?: ReactNode;
+}) {
   const [state, action, pending] = useActionState(
     saveQuestion.bind(null, projectId),
     initialState,
@@ -33,9 +42,11 @@ export function QuestionForm({ projectId }: { projectId: string }) {
           name="text"
           rows={2}
           defaultValue={values.text}
+          onChange={(event) => onTextChange?.(event.target.value)}
           className={inputStyle}
         />
       </Field>
+      {children}
       <Field label="차수" required error={errors.round}>
         <input
           name="round"

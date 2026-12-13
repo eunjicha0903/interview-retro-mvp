@@ -1,5 +1,6 @@
 import { CategoryBadge } from "@/components/category-badge";
 import type { QuestionListItem } from "@/lib/questions";
+import { toSourceLabel } from "@/lib/source-label";
 
 export function QuestionList({
   questions,
@@ -29,13 +30,9 @@ export function QuestionList({
             {question.text}
           </p>
           <p className="mt-1 text-sm break-words">
-            {question.sources
-              .map((source) =>
-                showProject
-                  ? `${source.projectName} · ${source.round}차`
-                  : `${source.round}차`,
-              )
-              .join(", ")}
+            {showProject
+              ? toSourceLabel(question.sources)
+              : question.sources.map((source) => `${source.round}차`).join(", ")}
             <CategoryBadge category={question.category} />
           </p>
         </li>

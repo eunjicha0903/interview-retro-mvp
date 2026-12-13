@@ -42,6 +42,7 @@ export async function getMyQuestions({
 
   const { data, error } = await query
     .order("created_at", { ascending: false })
+    .order("created_at", { referencedTable: "question_sources" }) // S5: 받은 순서
     .overrideTypes<QuestionRow[], { merge: false }>();
 
   if (error) {

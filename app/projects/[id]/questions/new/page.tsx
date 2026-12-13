@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { getMyProject } from "@/lib/projects";
-import { QuestionForm } from "./question-form";
+import { LinkableQuestionForm } from "./link/linkable-question-form";
 
 type Props = PageProps<"/projects/[id]/questions/new">;
 
@@ -37,7 +37,7 @@ async function FormArea({ params }: Props) {
         {project.name}
       </Link>
       <h1 className="my-4 text-xl font-semibold">질문 적기</h1>
-      <QuestionForm key={project.id} projectId={project.id} />
+      <LinkableQuestionForm key={project.id} projectId={project.id} />
     </>
   );
 }
