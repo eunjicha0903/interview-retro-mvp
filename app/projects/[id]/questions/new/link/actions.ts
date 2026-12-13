@@ -2,7 +2,9 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
+import { recordEvent } from "@/lib/events";
 import { getMyProject } from "@/lib/projects";
 import {
   getSimilarQuestions,
@@ -82,6 +84,7 @@ export async function linkQuestion(
     };
   }
 
+  after(() => recordEvent("질문 저장")); // S14
   revalidatePath("/");
   revalidatePath(`/projects/${project.id}`);
   redirect(`/projects/${project.id}`);

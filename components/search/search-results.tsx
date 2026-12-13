@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { TrackResultOpen } from "@/components/events/track";
 import { MAX_RESULTS, searchMyQuestions } from "@/lib/search";
 import { readQuery, type SearchParams } from "./search-query";
 
@@ -45,31 +46,33 @@ async function ResultList({ query }: { query: string }) {
 
   return (
     <>
-      <ul className="flex flex-col gap-2">
-        {results.map((question) => (
-          <li key={question.id}>
-            <Link
-              href={`/questions/${question.id}`}
-              className="block rounded border p-3"
-            >
-              <p className="font-semibold break-words whitespace-pre-wrap">
-                {question.text}
-              </p>
-              <p className="mt-1 text-sm break-words">
-                {question.sources.length}회 ·{" "}
-                {question.sources
-                  .map((source) => `${source.projectName} ${source.round}차`)
-                  .join(", ")}
-              </p>
-              {question.bestAnswer && (
-                <p className="mt-1 line-clamp-2 text-sm break-words">
-                  {question.bestAnswer}
+      <TrackResultOpen>
+        <ul className="flex flex-col gap-2">
+          {results.map((question) => (
+            <li key={question.id}>
+              <Link
+                href={`/questions/${question.id}`}
+                className="block rounded border p-3"
+              >
+                <p className="font-semibold break-words whitespace-pre-wrap">
+                  {question.text}
                 </p>
-              )}
-            </Link>
-          </li>
-        ))}
-      </ul>
+                <p className="mt-1 text-sm break-words">
+                  {question.sources.length}회 ·{" "}
+                  {question.sources
+                    .map((source) => `${source.projectName} ${source.round}차`)
+                    .join(", ")}
+                </p>
+                {question.bestAnswer && (
+                  <p className="mt-1 line-clamp-2 text-sm break-words">
+                    {question.bestAnswer}
+                  </p>
+                )}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </TrackResultOpen>
       {results.length === MAX_RESULTS && (
         <p className="mt-2 text-sm">
           많이 맞은 {MAX_RESULTS}개까지만 보여요. 단어를 더 적어 보세요.

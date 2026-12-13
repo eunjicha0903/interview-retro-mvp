@@ -65,6 +65,7 @@
 | S8 카테고리별로 보기 | `components/category-questions.tsx`, `components/category-filter.tsx` | 없음 | `app/page.tsx`, `app/projects/[id]/page.tsx`, `lib/questions.ts` |
 | S10 적합한 답변 고치기 | `app/questions/[id]/`, `lib/question-detail.ts` | `…020000_s10_best_answer.sql` | `components/question-list.tsx` (질문을 누르면 상세로) |
 | S11 질문 내용 고치기 | `app/questions/[id]/edit/` | `…030000_s11_edit_question.sql` | `app/questions/[id]/page.tsx`, `lib/question-detail.ts` |
+| S14 핵심 행동 기록 | `lib/events.ts`, `app/api/events/`, `components/events/` | `…040000_s14_events.sql` | S2·S5·S10의 `actions.ts`, `components/search/` |
 
 - 함께 쓰는 파일: `components/field.tsx`(입력 칸 모양), `lib/supabase/server.ts`(Supabase 접속)
 - SQL은 파일 이름 순서대로 적용한다. S2와 S3은 2026-12-13에 합쳐서 이미 적용했으므로 다시 실행하지 않는다.

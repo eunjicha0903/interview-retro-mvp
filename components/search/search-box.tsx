@@ -1,13 +1,16 @@
 import Form from "next/form";
 import { Suspense } from "react";
+import { TrackSearch } from "@/components/events/track";
 import { readQuery, type SearchParams } from "./search-query";
 
 // S6. 첫 화면 맨 위 검색창이에요. 찾기를 누르면 주소가 /?q=검색어로 바뀌어요.
 export function SearchBox({ searchParams }: { searchParams: SearchParams }) {
   return (
-    <Suspense fallback={<SearchForm query="" />}>
-      <CurrentSearchForm searchParams={searchParams} />
-    </Suspense>
+    <TrackSearch>
+      <Suspense fallback={<SearchForm query="" />}>
+        <CurrentSearchForm searchParams={searchParams} />
+      </Suspense>
+    </TrackSearch>
   );
 }
 

@@ -2,8 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { checkCategory } from "@/lib/categories";
+import { recordEvent } from "@/lib/events";
 import { getMyProject } from "@/lib/projects";
 import { createClient } from "@/lib/supabase/server";
 
@@ -77,6 +79,7 @@ export async function saveQuestion(
     };
   }
 
+  after(() => recordEvent("질문 저장")); // S14
   revalidatePath("/");
   revalidatePath(`/projects/${project.id}`);
   redirect(`/projects/${project.id}`);

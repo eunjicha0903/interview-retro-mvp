@@ -1,7 +1,9 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
+import { recordEvent } from "@/lib/events";
 import { createClient } from "@/lib/supabase/server";
 
 // 적합한 답변을 저장해요. 비우면 "답변 없음"으로 저장해요.
@@ -30,6 +32,7 @@ export async function saveBestAnswer(
   // 없는 질문이거나 남의 질문이면 DB 권한(RLS)이 막아서 고쳐진 것이 없어요.
   if (data.length === 0) return { error: "질문을 찾을 수 없어요." };
 
+  after(() => recordEvent("적합한 답변 고침")); // S14
   // 이미 열어 본 프로젝트·검색 화면에도 고친 답변이 보이게 해요.
   revalidatePath("/", "layout");
   return {};
