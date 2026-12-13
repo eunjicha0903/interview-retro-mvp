@@ -2,6 +2,8 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { signOut } from "@/app/auth/actions";
 import { CategoryQuestions } from "@/components/category-questions";
+import { SearchBox } from "@/components/search/search-box";
+import { SearchResults } from "@/components/search/search-results";
 import { getCurrentUser } from "@/lib/auth";
 import { getMyProjects } from "@/lib/projects";
 
@@ -11,27 +13,32 @@ export default function Home({ searchParams }: Props) {
   return (
     <main className="mx-auto w-full max-w-2xl p-6">
       <h1 className="mb-4 text-xl font-semibold">면접 회고 질문 찾기</h1>
+      <SearchBox searchParams={searchParams} />
       {/* 로그인 정보는 요청 때마다 읽어야 해서 불러오는 중 경계 안에 둬요 */}
       <Suspense fallback={<p className="text-sm">불러오는 중…</p>}>
         <UserArea />
       </Suspense>
 
-      <div className="mt-6 mb-3 flex items-center justify-between">
-        <h2 className="font-semibold">내 프로젝트</h2>
-        <Link
-          href="/projects/new"
-          className="rounded bg-black px-3 py-2 text-sm text-white"
-        >
-          프로젝트 만들기
-        </Link>
-      </div>
-      <Suspense fallback={<p className="text-sm">불러오는 중…</p>}>
-        <ProjectList />
-      </Suspense>
+      <Suspense fallback={<p className="mt-6 text-sm">불러오는 중…</p>}>
+        <SearchResults searchParams={searchParams}>
+          <div className="mt-6 mb-3 flex items-center justify-between">
+            <h2 className="font-semibold">내 프로젝트</h2>
+            <Link
+              href="/projects/new"
+              className="rounded bg-black px-3 py-2 text-sm text-white"
+            >
+              프로젝트 만들기
+            </Link>
+          </div>
+          <Suspense fallback={<p className="text-sm">불러오는 중…</p>}>
+            <ProjectList />
+          </Suspense>
 
-      <h2 className="mt-6 mb-3 font-semibold">모든 질문</h2>
-      <Suspense fallback={<p className="text-sm">불러오는 중…</p>}>
-        <CategoryQuestions pathname="/" searchParams={searchParams} />
+          <h2 className="mt-6 mb-3 font-semibold">모든 질문</h2>
+          <Suspense fallback={<p className="text-sm">불러오는 중…</p>}>
+            <CategoryQuestions pathname="/" searchParams={searchParams} />
+          </Suspense>
+        </SearchResults>
       </Suspense>
     </main>
   );

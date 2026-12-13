@@ -19,7 +19,7 @@
 | S3 | 질문을 적을 때 카테고리를 고른다 | 🔴 MVP 필수 | 흐름 1 | [O] |
 | S4 | 프로젝트에 회사 규모를 정하고 규모별로 본다 | ⚪ 나중 | 흐름 1 | [ ] |
 | S5 | 다른 면접에서 받은 같은 질문을 기존 질문에 연결한다 | 🔴 MVP 필수 | 흐름 1 · 지킬 것 1 | [O] |
-| S6 | 다음 면접 준비 때 기억나는 단어로 질문을 찾는다 | 🔴 MVP 필수 | 흐름 2 · 지킬 것 2 | [ ] |
+| S6 | 다음 면접 준비 때 기억나는 단어로 질문을 찾는다 | 🔴 MVP 필수 | 흐름 2 · 지킬 것 2 | [O] |
 | S7 | 프로젝트 안에서 차수별로 받은 질문을 본다 | ⚪ 나중 | 흐름 2 · 지킬 것 1 | [ ] |
 | S8 | 카테고리별로 질문을 본다 | 🔴 MVP 필수 | 흐름 2 | [O] |
 | S9 | 자주 나온 질문을 본다 | ⚪ 나중 | 흐름 2 | [ ] |
@@ -61,6 +61,7 @@
 | S2 프로젝트와 질문 적기 | `app/page.tsx`, `app/projects/`, `lib/projects.ts`, `lib/questions.ts`, `components/question-list.tsx` | `…000000_s2_projects_questions.sql` | |
 | S3 카테고리 고르기 | `app/projects/[id]/questions/new/category-field.tsx`, `components/category-badge.tsx`, `lib/categories.ts` | `…000001_s3_category.sql` | `question-form.tsx`, `actions.ts`, `question-list.tsx`, `lib/questions.ts` |
 | S5 같은 질문 연결하기 | `app/projects/[id]/questions/new/link/`, `lib/similar-questions.ts`, `lib/source-label.ts` | `…010000_s5_link_question.sql` | `page.tsx`, `question-form.tsx`, `question-list.tsx`, `lib/questions.ts` |
+| S6 단어로 질문 찾기 | `components/search/`, `lib/search.ts` | 없음 (S5의 `search_questions` 함수를 함께 쓴다) | `app/page.tsx` |
 | S8 카테고리별로 보기 | `components/category-questions.tsx`, `components/category-filter.tsx` | 없음 | `app/page.tsx`, `app/projects/[id]/page.tsx`, `lib/questions.ts` |
 
 - 함께 쓰는 파일: `components/field.tsx`(입력 칸 모양), `lib/supabase/server.ts`(Supabase 접속)
@@ -158,7 +159,7 @@
 - **PRD 기준:** 핵심 흐름 1 · 지킬 것 1(같은 질문이 둘로 나뉘지 않음) · decisions D2, D3
 - **상태:** [O]
 
-## S6. 기억나는 단어로 질문을 찾는다 · 🔴 MVP 필수 · [ ]
+## S6. 기억나는 단어로 질문을 찾는다 · 🔴 MVP 필수 · [O]
 
 - **도메인 스토리:** [취업준비생]이 → 다음 면접 준비 중 첫 화면 검색창에 {기억나는 단어 몇 개}를 입력한다 → 그 단어가 들어간 질문이 맞은 단어가 많은 순으로 보인다.
 - **화면**
@@ -176,7 +177,7 @@
   - 없는 단어로 검색하면 "찾는 질문이 없어요"가 보인다.
   - 다른 사람이 같은 단어로 검색해도 내 질문은 나오지 않는다.
 - **PRD 기준:** 핵심 흐름 2 · 지킬 것 2(검색어 10개 중 8개 이상이 상위 5개 안) · decisions D6, D7
-- **상태:** [ ]
+- **상태:** [O]
 
 ## S7. 프로젝트 안에서 차수별로 받은 질문을 본다 · ⚪ 나중 · [ ]
 
