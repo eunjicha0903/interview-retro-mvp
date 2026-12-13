@@ -1,7 +1,7 @@
 "use server";
 
 import { headers } from "next/headers";
-import { createClient } from "@/lib/supabase/server";
+import { createClient } from "@supabase/supabase-js";
 
 export type LoginState =
   | { status: "idle" }
@@ -24,7 +24,20 @@ export async function sendLoginLink(
   // 링크를 누르면 돌아올 주소: 지금 접속한 사이트 주소 + /auth/callback
   const origin = (await headers()).get("origin") ?? "";
 
-  const supabase = await createClient();
+  // 링크를 다른 브라우저나 휴대폰에서 열어도 로그인되게 implicit 방식으로 보내요.
+  // (@supabase/ssr의 기본값인 pkce는 메일을 요청한 브라우저에서만 링크가 열려요.)
+  const supabase = createClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
+    {
+      auth: {
+        flowType: "implicit",
+        persistSession: false,
+        autoRefreshToken: false,
+        detectSessionInUrl: false,
+      },
+    },
+  );
   const { error } = await supabase.auth.signInWithOtp({
     email,
     options: { emailRedirectTo: `${origin}/auth/callback` },

@@ -13,8 +13,8 @@ export function LoginForm({ linkError }: { linkError: boolean }) {
       <div className="rounded border border-green-600 p-4" role="status">
         <p className="font-semibold">메일을 보냈어요.</p>
         <p className="mt-1 text-sm">
-          {state.email} 받은편지함에서 로그인 링크를 눌러 주세요. 링크는 이
-          메일을 요청한 같은 브라우저에서 열어야 해요.
+          {state.email} 받은편지함에서 가장 최근에 온 로그인 링크를 눌러 주세요.
+          링크는 한 번만 쓸 수 있어요.
         </p>
       </div>
     );
