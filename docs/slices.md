@@ -44,12 +44,25 @@
 | 테이블 | 칼럼 | 처음 생기는 슬라이스 |
 |---|---|---|
 | `projects` 프로젝트(지원한 회사 하나) | `id`, `user_id`, `name` 회사 이름, `size`(선택: 대기업/중견/중소/스타트업/공공/모름), `created_at` · 같은 사용자 안에서 `name` 중복 불가 | S2 (`size`는 S4) |
-| `questions` 질문 | `id`, `user_id`, `text`(필수), `best_answer` 적합한 답변(선택), `my_answer` 내가 한 답변(선택), `category`(선택: 직무/인성/경험/회사·지원동기/기타), `created_at`, `updated_at`, `deleted_at`(휴지통) | S2 (`category`는 S3과 함께, `deleted_at`은 S12) |
+| `questions` 질문 | `id`, `user_id`, `text`(필수), `best_answer` 적합한 답변(선택), `my_answer` 내가 한 답변(선택), `category`(선택: 직무/인성/경험/회사·지원동기/기타), `created_at`, `updated_at`, `deleted_at`(휴지통) | S2 (`category`는 S3, `deleted_at`은 S12) |
 | `question_sources` 받은 곳 | `id`, `user_id`, `question_id`, `project_id`, `round` 차수(1 이상 숫자), `round_note` 차수 메모(선택), `created_at` · 같은 질문·프로젝트·차수 조합 중복 불가 | S2 |
 | `events` 행동 기록 | `id`, `user_id`, `type`(질문 저장/검색함/결과 열기/적합한 답변 고침), `created_at` · 검색어는 저장하지 않음 | S14 |
 
 - **받은 횟수** = 그 질문의 `question_sources` 개수. 따로 저장하지 않는다 (D2).
 - **공통 권한:** 모든 테이블에 Supabase 행 단위 보안(RLS)을 켜고, `user_id = 로그인한 사람`인 행만 보고, 만들고, 고치고, 지울 수 있게 한다 (D1).
+
+## 슬라이스별 파일 지도
+
+고칠 슬라이스의 "자기 파일"만 열면 된다. 여러 슬라이스가 같은 화면에 나오므로, 끼워 넣는 몇 줄은 "연결된 곳"에 있다.
+
+| 슬라이스 | 자기 파일 | SQL | 연결된 곳 |
+|---|---|---|---|
+| S1 로그인 | `app/login/`, `app/auth/`, `lib/auth.ts`, `proxy.ts` | 없음 | `app/page.tsx`의 `UserArea` |
+| S2 프로젝트와 질문 적기 | `app/page.tsx`, `app/projects/`, `lib/projects.ts`, `lib/questions.ts`, `components/question-list.tsx` | `…000000_s2_projects_questions.sql` | |
+| S3 카테고리 고르기 | `app/projects/[id]/questions/new/category-field.tsx`, `components/category-badge.tsx`, `lib/categories.ts` | `…000001_s3_category.sql` | `question-form.tsx`, `actions.ts`, `question-list.tsx`, `lib/questions.ts` |
+
+- 함께 쓰는 파일: `components/field.tsx`(입력 칸 모양), `lib/supabase/server.ts`(Supabase 접속)
+- SQL은 파일 이름 순서대로 적용한다. S2와 S3은 2026-12-13에 합쳐서 이미 적용했으므로 다시 실행하지 않는다.
 
 ---
 
@@ -89,7 +102,7 @@
   - 프로젝트 만들기 (이름 확인, 같은 이름 막기)
   - 필수 칸 확인 후 질문 1개 + 받은 곳(프로젝트·차수) 1개를 함께 저장
   - 내 프로젝트 목록, 내 질문 목록 불러오기 (최근순)
-- **DB:** `projects`(`id`, `user_id`, `name`, `created_at`), `questions`(`id`, `user_id`, `text`, `best_answer`, `my_answer`, `category`, `created_at`, `updated_at`), `question_sources`(`id`, `user_id`, `question_id`, `project_id`, `round`, `round_note`, `created_at`)
+- **DB:** `projects`(`id`, `user_id`, `name`, `created_at`), `questions`(`id`, `user_id`, `text`, `best_answer`, `my_answer`, `created_at`, `updated_at`), `question_sources`(`id`, `user_id`, `question_id`, `project_id`, `round`, `round_note`, `created_at`)
 - **권한:** 로그인한 사람은 자기 프로젝트·질문·받은 곳만 만들고 볼 수 있다. 다른 사람 것은 목록에 나오지 않고, 주소를 직접 입력해도 보이지 않는다.
 - **완료 조건**
   - "A회사" 프로젝트를 만들면 그 프로젝트 화면이 열리고, `/` 목록에도 보인다.
@@ -107,7 +120,7 @@
 - **도메인 스토리:** [취업준비생]이 → 질문을 적으면서 {카테고리}를 고른다 → 질문에 카테고리가 표시된다.
 - **화면:** `/projects/[id]/questions/new`에 카테고리 선택 칸(선택 안 함 / 직무 / 인성 / 경험 / 회사·지원동기 / 기타). 이미 저장한 질문의 카테고리 바꾸기는 S11에서 한다.
 - **서버:** 정해진 목록 안의 값인지 확인하고 저장
-- **DB:** `questions.category` (S2의 SQL에 함께 들어간다)
+- **DB:** `questions.category` 추가 (S3 SQL 파일)
 - **권한:** 자기 질문에만 카테고리를 넣을 수 있다.
 - **완료 조건:** 질문에 "인성"을 고르고 저장하면 목록에 "인성"이 보인다. 고르지 않아도 저장된다.
 - **PRD 기준:** 핵심 흐름 1 · decisions D5

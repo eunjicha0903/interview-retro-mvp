@@ -1,4 +1,4 @@
--- S2. 프로젝트를 만들고 면접 직후 새 질문을 적는다 (S3 카테고리 포함)
+-- S2. 프로젝트를 만들고 면접 직후 새 질문을 적는다
 -- 표 3개(프로젝트, 질문, 받은 곳)와 권한, 저장 함수를 만들어요.
 -- 중간에 실패하면 전부 취소되도록 begin ~ commit으로 묶었어요.
 
@@ -14,14 +14,13 @@ create table public.projects (
   unique (id, user_id)
 );
 
--- 2) 질문: 질문 문장만 필수예요. 답변과 카테고리는 나중에 채울 수 있어요 (D3, D5)
+-- 2) 질문: 질문 문장만 필수예요. 답변은 나중에 채울 수 있어요 (D3)
 create table public.questions (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
   text text not null check (text ~ '\S'),
   best_answer text check (best_answer ~ '\S'),
   my_answer text,
-  category text check (category in ('직무', '인성', '경험', '회사·지원동기', '기타')),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   unique (id, user_id)
@@ -82,7 +81,6 @@ create function public.create_question(
   p_text text,
   p_best_answer text,
   p_my_answer text,
-  p_category text,
   p_round integer,
   p_round_note text
 ) returns uuid
@@ -93,8 +91,8 @@ as $$
 declare
   v_question_id uuid;
 begin
-  insert into public.questions (text, best_answer, my_answer, category)
-  values (p_text, p_best_answer, p_my_answer, p_category)
+  insert into public.questions (text, best_answer, my_answer)
+  values (p_text, p_best_answer, p_my_answer)
   returning id into v_question_id;
 
   insert into public.question_sources (question_id, project_id, round, round_note)
@@ -104,9 +102,9 @@ begin
 end;
 $$;
 
-revoke execute on function public.create_question(uuid, text, text, text, text, integer, text)
+revoke execute on function public.create_question(uuid, text, text, text, integer, text)
   from public, anon;
-grant execute on function public.create_question(uuid, text, text, text, text, integer, text)
+grant execute on function public.create_question(uuid, text, text, text, integer, text)
   to authenticated;
 
 commit;

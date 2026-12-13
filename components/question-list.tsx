@@ -1,3 +1,4 @@
+import { CategoryBadge } from "@/components/category-badge";
 import type { Category } from "@/lib/categories";
 import type { QuestionListItem } from "@/lib/questions";
 
@@ -42,11 +43,7 @@ export function QuestionList({
                   : `${source.round}차`,
               )
               .join(", ")}
-            {question.category && (
-              <span className="ml-2 rounded border px-2 py-0.5 text-xs">
-                {question.category}
-              </span>
-            )}
+            <CategoryBadge category={question.category} />
           </p>
         </li>
       ))}

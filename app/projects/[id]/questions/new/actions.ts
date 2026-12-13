@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
-import { toCategory } from "@/lib/categories";
+import { checkCategory } from "@/lib/categories";
 import { getMyProject } from "@/lib/projects";
 import { createClient } from "@/lib/supabase/server";
 
@@ -41,7 +41,6 @@ export async function saveQuestion(
     myAnswer: read("myAnswer"),
     roundNote: read("roundNote"),
   };
-  const category = toCategory(values.category);
 
   const errors: QuestionFormState["errors"] = {};
   if (!values.text) errors.text = REQUIRED;
@@ -49,9 +48,8 @@ export async function saveQuestion(
   else if (!/^[1-9]\d?$/.test(values.round)) {
     errors.round = "1, 2, 3처럼 숫자로 적어 주세요.";
   }
-  if (values.category && !category) {
-    errors.category = "목록에 있는 카테고리를 골라 주세요.";
-  }
+  const category = checkCategory(values.category); // S3
+  if (category.error) errors.category = category.error;
   if (Object.keys(errors).length > 0) return { values, errors };
 
   // 주소만 바꿔 남의 프로젝트에 저장하려는 경우를 막아요. DB에서도 한 번 더 막아요.
@@ -66,7 +64,7 @@ export async function saveQuestion(
     p_text: values.text,
     p_best_answer: values.bestAnswer || null,
     p_my_answer: values.myAnswer || null,
-    p_category: category,
+    p_category: category.value,
     p_round: Number(values.round),
     p_round_note: values.roundNote || null,
   });

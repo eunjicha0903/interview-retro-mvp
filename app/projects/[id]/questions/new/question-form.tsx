@@ -2,8 +2,8 @@
 
 import { useActionState } from "react";
 import { Field } from "@/components/field";
-import { CATEGORIES } from "@/lib/categories";
 import { saveQuestion, type QuestionFormState } from "./actions";
+import { CategoryField } from "./category-field";
 
 const initialState: QuestionFormState = {
   values: {
@@ -48,22 +48,7 @@ export function QuestionForm({ projectId }: { projectId: string }) {
           className={inputStyle}
         />
       </Field>
-      <Field label="카테고리" error={errors.category}>
-        {/* key가 바뀌면 새로 그려서, 오류가 난 뒤에도 고른 값이 남아요. */}
-        <select
-          key={values.category}
-          name="category"
-          defaultValue={values.category}
-          className={inputStyle}
-        >
-          <option value="">선택 안 함</option>
-          {CATEGORIES.map((category) => (
-            <option key={category} value={category}>
-              {category}
-            </option>
-          ))}
-        </select>
-      </Field>
+      <CategoryField value={values.category} error={errors.category} />
       <Field label="적합한 답변">
         <textarea
           name="bestAnswer"
