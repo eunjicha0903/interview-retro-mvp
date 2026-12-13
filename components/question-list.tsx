@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { CategoryBadge } from "@/components/category-badge";
 import type { QuestionListItem } from "@/lib/questions";
 import { toSourceLabel } from "@/lib/source-label";
@@ -25,16 +26,22 @@ export function QuestionList({
   return (
     <ul className="flex flex-col gap-2">
       {questions.map((question) => (
-        <li key={question.id} className="rounded border p-3">
-          <p className="font-semibold break-words whitespace-pre-wrap">
-            {question.text}
-          </p>
-          <p className="mt-1 text-sm break-words">
-            {showProject
-              ? toSourceLabel(question.sources)
-              : question.sources.map((source) => `${source.round}차`).join(", ")}
-            <CategoryBadge category={question.category} />
-          </p>
+        <li key={question.id}>
+          {/* S10. 누르면 질문 상세가 열려요. */}
+          <Link
+            href={`/questions/${question.id}`}
+            className="block rounded border p-3"
+          >
+            <p className="font-semibold break-words whitespace-pre-wrap">
+              {question.text}
+            </p>
+            <p className="mt-1 text-sm break-words">
+              {showProject
+                ? toSourceLabel(question.sources)
+                : question.sources.map((source) => `${source.round}차`).join(", ")}
+              <CategoryBadge category={question.category} />
+            </p>
+          </Link>
         </li>
       ))}
     </ul>

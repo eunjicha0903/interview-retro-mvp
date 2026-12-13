@@ -23,7 +23,7 @@
 | S7 | 프로젝트 안에서 차수별로 받은 질문을 본다 | ⚪ 나중 | 흐름 2 · 지킬 것 1 | [ ] |
 | S8 | 카테고리별로 질문을 본다 | 🔴 MVP 필수 | 흐름 2 | [O] |
 | S9 | 자주 나온 질문을 본다 | ⚪ 나중 | 흐름 2 | [ ] |
-| S10 | 피드백을 반영해 적합한 답변을 한 번 고친다 | 🔴 MVP 필수 | 흐름 3 · 지킬 것 1 | [ ] |
+| S10 | 피드백을 반영해 적합한 답변을 한 번 고친다 | 🔴 MVP 필수 | 흐름 3 · 지킬 것 1 | [O] |
 | S11 | 질문 문장, 내가 한 답변, 카테고리, 받은 곳을 고친다 | 🔴 MVP 필수 | 흐름 3 | [ ] |
 | S12 | 질문을 지워 휴지통으로 보낸다 | ⚪ 나중 | (D8) | [ ] |
 | S13 | 휴지통에서 되살리거나 완전 삭제한다 | ⚪ 나중 | (D8) | [ ] |
@@ -63,6 +63,7 @@
 | S5 같은 질문 연결하기 | `app/projects/[id]/questions/new/link/`, `lib/similar-questions.ts`, `lib/source-label.ts` | `…010000_s5_link_question.sql` | `page.tsx`, `question-form.tsx`, `question-list.tsx`, `lib/questions.ts` |
 | S6 단어로 질문 찾기 | `components/search/`, `lib/search.ts` | 없음 (S5의 `search_questions` 함수를 함께 쓴다) | `app/page.tsx` |
 | S8 카테고리별로 보기 | `components/category-questions.tsx`, `components/category-filter.tsx` | 없음 | `app/page.tsx`, `app/projects/[id]/page.tsx`, `lib/questions.ts` |
+| S10 적합한 답변 고치기 | `app/questions/[id]/`, `lib/question-detail.ts` | `…020000_s10_best_answer.sql` | `components/question-list.tsx` (질문을 누르면 상세로) |
 
 - 함께 쓰는 파일: `components/field.tsx`(입력 칸 모양), `lib/supabase/server.ts`(Supabase 접속)
 - SQL은 파일 이름 순서대로 적용한다. S2와 S3은 2026-12-13에 합쳐서 이미 적용했으므로 다시 실행하지 않는다.
@@ -222,7 +223,7 @@
 - **PRD 기준:** 핵심 흐름 2 · decisions D2, D5
 - **상태:** [ ]
 
-## S10. 피드백을 반영해 적합한 답변을 한 번 고친다 · 🔴 MVP 필수 · [ ]
+## S10. 피드백을 반영해 적합한 답변을 한 번 고친다 · 🔴 MVP 필수 · [O]
 
 - **도메인 스토리:** [취업준비생]이 → 연습 상대의 피드백을 듣고 질문을 열어 {적합한 답변}을 고친다 → 그 질문이 들어간 모든 회사·차수·검색 결과에서 고친 답변이 보인다.
 - **화면**
@@ -235,7 +236,7 @@
   - A회사 프로젝트로 열어도, B회사 프로젝트로 열어도, 검색 결과의 답변 앞부분에서도 고친 답변이 보인다.
   - 답변 없이 저장한 질문을 열어 적합한 답변을 적으면 저장된다.
 - **PRD 기준:** 핵심 흐름 3 · 지킬 것 1 · decisions D3
-- **상태:** [ ]
+- **상태:** [O]
 
 ## S11. 질문 문장, 내가 한 답변, 카테고리, 받은 곳을 고친다 · 🔴 MVP 필수 · [ ]
 

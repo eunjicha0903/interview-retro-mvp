@@ -48,7 +48,6 @@ async function ResultList({ query }: { query: string }) {
       <ul className="flex flex-col gap-2">
         {results.map((question) => (
           <li key={question.id}>
-            {/* 상세 화면은 S10에서 만들어요. */}
             <Link
               href={`/questions/${question.id}`}
               className="block rounded border p-3"
