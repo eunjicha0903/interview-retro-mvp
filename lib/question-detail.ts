@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 export type QuestionDetail = {
   id: string;
   text: string;
+  category: string | null; // S11
   bestAnswer: string | null;
   myAnswer: string | null;
   sources: {
@@ -19,6 +20,7 @@ export type QuestionDetail = {
 type QuestionDetailRow = {
   id: string;
   text: string;
+  category: string | null;
   best_answer: string | null;
   my_answer: string | null;
   question_sources: {
@@ -39,7 +41,7 @@ export async function getMyQuestion(
   const { data, error } = await supabase
     .from("questions")
     .select(
-      "id, text, best_answer, my_answer, question_sources(id, round, round_note, projects(id, name))",
+      "id, text, category, best_answer, my_answer, question_sources(id, round, round_note, projects(id, name))",
     )
     .eq("id", id)
     .order("created_at", { referencedTable: "question_sources" })
@@ -54,6 +56,7 @@ export async function getMyQuestion(
   return {
     id: data.id,
     text: data.text,
+    category: data.category,
     bestAnswer: data.best_answer,
     myAnswer: data.my_answer,
     sources: data.question_sources.map((source) => ({

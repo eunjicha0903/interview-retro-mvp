@@ -24,7 +24,7 @@
 | S8 | 카테고리별로 질문을 본다 | 🔴 MVP 필수 | 흐름 2 | [O] |
 | S9 | 자주 나온 질문을 본다 | ⚪ 나중 | 흐름 2 | [ ] |
 | S10 | 피드백을 반영해 적합한 답변을 한 번 고친다 | 🔴 MVP 필수 | 흐름 3 · 지킬 것 1 | [O] |
-| S11 | 질문 문장, 내가 한 답변, 카테고리, 받은 곳을 고친다 | 🔴 MVP 필수 | 흐름 3 | [ ] |
+| S11 | 질문 문장, 내가 한 답변, 카테고리, 받은 곳을 고친다 | 🔴 MVP 필수 | 흐름 3 | [O] |
 | S12 | 질문을 지워 휴지통으로 보낸다 | ⚪ 나중 | (D8) | [ ] |
 | S13 | 휴지통에서 되살리거나 완전 삭제한다 | ⚪ 나중 | (D8) | [ ] |
 | S14 | 핵심 행동이 기록된다 | ⚪ 나중 (사용자 테스트 전 필수) | 핵심 지표 (D9) | [ ] |
@@ -64,6 +64,7 @@
 | S6 단어로 질문 찾기 | `components/search/`, `lib/search.ts` | 없음 (S5의 `search_questions` 함수를 함께 쓴다) | `app/page.tsx` |
 | S8 카테고리별로 보기 | `components/category-questions.tsx`, `components/category-filter.tsx` | 없음 | `app/page.tsx`, `app/projects/[id]/page.tsx`, `lib/questions.ts` |
 | S10 적합한 답변 고치기 | `app/questions/[id]/`, `lib/question-detail.ts` | `…020000_s10_best_answer.sql` | `components/question-list.tsx` (질문을 누르면 상세로) |
+| S11 질문 내용 고치기 | `app/questions/[id]/edit/` | `…030000_s11_edit_question.sql` | `app/questions/[id]/page.tsx`, `lib/question-detail.ts` |
 
 - 함께 쓰는 파일: `components/field.tsx`(입력 칸 모양), `lib/supabase/server.ts`(Supabase 접속)
 - SQL은 파일 이름 순서대로 적용한다. S2와 S3은 2026-12-13에 합쳐서 이미 적용했으므로 다시 실행하지 않는다.
@@ -238,7 +239,7 @@
 - **PRD 기준:** 핵심 흐름 3 · 지킬 것 1 · decisions D3
 - **상태:** [O]
 
-## S11. 질문 문장, 내가 한 답변, 카테고리, 받은 곳을 고친다 · 🔴 MVP 필수 · [ ]
+## S11. 질문 문장, 내가 한 답변, 카테고리, 받은 곳을 고친다 · 🔴 MVP 필수 · [O]
 
 > 2026-12-13 변경: "나중"에서 MVP 필수로 올렸다. 질문만 먼저 저장하고 나머지를 나중에 채우는 흐름이기 때문이다.
 
@@ -249,7 +250,7 @@
 - **권한:** 자기 질문과 받은 곳만 고치거나 뺄 수 있다.
 - **완료 조건:** 질문 문장, 내가 한 답변, 카테고리를 고치면 목록과 상세에 바뀐 내용이 보이고, 질문 문장을 비우면 "꼭 적어야 해요"가 보인다. 2회 질문에서 "B회사 · 2차"를 빼면 "1회"로 바뀌고, B회사 화면에서 그 질문이 사라진다.
 - **PRD 기준:** 핵심 흐름 3 · decisions D8(받은 곳 빼기는 편집에서)
-- **상태:** [ ]
+- **상태:** [O]
 
 ## S12. 질문을 지워 휴지통으로 보낸다 · ⚪ 나중 · [ ]
 
