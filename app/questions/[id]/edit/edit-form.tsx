@@ -1,14 +1,9 @@
 "use client";
 
-import {
-  startTransition,
-  useActionState,
-  useId,
-  type ReactNode,
-} from "react";
+import { startTransition, useActionState, useId, type ReactNode } from "react";
 import { CategoryField } from "@/app/projects/[id]/questions/new/category-field";
 import { BottomBar } from "@/components/bottom-bar";
-import { Field, FieldError } from "@/components/field";
+import { Field } from "@/components/field";
 import { card, field, mainButton, subButton } from "@/components/styles";
 import type { QuestionDetail } from "@/lib/question-detail";
 import { saveQuestionEdit, type EditResult } from "./actions";
@@ -84,10 +79,9 @@ export function EditForm({
           />
         </Field>
         <CategoryField value={values.category} error={errors.category} />
-        <FieldError>{errors.form}</FieldError>
       </form>
       {children}
-      <BottomBar>
+      <BottomBar error={errors.form}>
         <button
           type="button"
           disabled={pending}

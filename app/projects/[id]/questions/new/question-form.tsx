@@ -3,7 +3,7 @@
 import { unstable_rethrow } from "next/navigation";
 import { useActionState, useState, type ReactNode } from "react";
 import { BottomBar } from "@/components/bottom-bar";
-import { Field, FieldError } from "@/components/field";
+import { Field } from "@/components/field";
 import { RoundField } from "@/components/round-field";
 import { card, field, mainButton, subButton } from "@/components/styles";
 import { SAVE_OFFLINE } from "@/lib/messages";
@@ -115,9 +115,8 @@ export function QuestionForm({
             더 적기
           </button>
         )}
-        <FieldError>{errors.form}</FieldError>
       </div>
-      <BottomBar>
+      <BottomBar error={errors.form}>
         <button
           type="submit"
           disabled={pending}

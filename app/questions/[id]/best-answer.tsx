@@ -8,7 +8,6 @@ import {
   type ReactNode,
 } from "react";
 import { BottomBar } from "@/components/bottom-bar";
-import { FieldError } from "@/components/field";
 import { card, field, mainButton, subButton } from "@/components/styles";
 import { showToast } from "@/components/toast";
 import { saveBestAnswer } from "./actions";
@@ -70,7 +69,6 @@ export function BestAnswer({
               <span className="text-sm text-sub">
                 비우고 저장하면 답변 없음으로 바뀌어요.
               </span>
-              <FieldError>{error}</FieldError>
             </form>
           ) : answer ? (
             <p className="break-words whitespace-pre-wrap">{answer}</p>
@@ -85,7 +83,7 @@ export function BestAnswer({
         </div>
       </section>
       {children}
-      <BottomBar>
+      <BottomBar error={editing ? error : undefined}>
         {editing ? (
           <>
             <button

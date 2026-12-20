@@ -4,7 +4,7 @@ import { unstable_rethrow } from "next/navigation";
 import { useActionState } from "react";
 import { BottomBar } from "@/components/bottom-bar";
 import { Count } from "@/components/count";
-import { Field, FieldError, FieldLabel } from "@/components/field";
+import { Field, FieldLabel } from "@/components/field";
 import { RoundField } from "@/components/round-field";
 import { card, field, mainButton, subButton } from "@/components/styles";
 import type { SimilarQuestion } from "@/lib/similar-questions";
@@ -83,9 +83,8 @@ export function LinkForm({
           note={values?.roundNote}
           error={errors.round}
         />
-        <FieldError>{errors.form}</FieldError>
       </div>
-      <BottomBar>
+      <BottomBar error={errors.form}>
         <button
           type="submit"
           disabled={pending}
