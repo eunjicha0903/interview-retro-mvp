@@ -11,9 +11,11 @@ import { SourceEditor } from "./source-editor";
 // S11. 질문 문장과 상세(children)에 "질문 고치기"를 더해요.
 export function QuestionEditor({
   question,
+  back,
   children,
 }: {
   question: QuestionDetail;
+  back?: { href: string; label: string }; // 없으면 처음으로 가요.
   children: ReactNode;
 }) {
   const [editing, setEditing] = useState(false);
@@ -36,7 +38,7 @@ export function QuestionEditor({
       <div className={editing ? "hidden" : "flex flex-1 flex-col gap-10"}>
         <div className="flex flex-col gap-5">
           <header className="flex items-center justify-between gap-3">
-            <BackLink />
+            <BackLink {...back} />
             <button
               type="button"
               onClick={() => setEditing(true)}

@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { signOut } from "@/app/auth/actions";
 import { CategoryQuestions } from "@/components/category-questions";
 import { ListArea, ListPendingProvider } from "@/components/list-pending";
-import { ProjectMenu } from "@/components/project-menu";
+import { ProjectList } from "@/components/project-list";
 import { SearchBox } from "@/components/search/search-box";
 import { SearchResults } from "@/components/search/search-results";
 import { EmptyCard, ErrorCard, LoadingCard } from "@/components/state-card";
@@ -53,7 +53,7 @@ async function UserEmail() {
   return user.email;
 }
 
-// 프로젝트 고르기와 모든 질문이에요. 프로젝트가 없으면 만들기부터 안내해요.
+// 프로젝트 목록과 모든 질문이에요. 프로젝트가 없으면 만들기부터 안내해요.
 async function MyQuestions({ searchParams }: Pick<Props, "searchParams">) {
   const projects = await getMyProjects();
 
@@ -70,16 +70,12 @@ async function MyQuestions({ searchParams }: Pick<Props, "searchParams">) {
   return (
     <>
       {projects ? (
-        <ProjectMenu projects={projects} />
+        <ProjectList projects={projects} />
       ) : (
         <ErrorCard text="프로젝트를 불러오지 못했어요. 잠시 뒤에 새로고침해 주세요." />
       )}
       <Suspense fallback={<LoadingCard />}>
-        <CategoryQuestions
-          searchParams={searchParams}
-          // 프로젝트가 하나뿐이면 첫 질문을 바로 적게 안내해요.
-          onlyProjectId={projects?.length === 1 ? projects[0].id : undefined}
-        />
+        <CategoryQuestions searchParams={searchParams} />
       </Suspense>
     </>
   );

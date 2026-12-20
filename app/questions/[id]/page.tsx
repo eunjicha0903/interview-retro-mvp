@@ -12,7 +12,7 @@ import { QuestionEditor } from "./edit/question-editor";
 type Props = PageProps<"/questions/[id]">;
 
 // S10. 질문 하나를 자세히 보고, 적합한 답변을 고치는 화면이에요.
-export default function QuestionPage({ params }: Props) {
+export default function QuestionPage(props: Props) {
   return (
     <main className={page}>
       <Suspense
@@ -23,13 +23,13 @@ export default function QuestionPage({ params }: Props) {
           </div>
         }
       >
-        <QuestionArea params={params} />
+        <QuestionArea {...props} />
       </Suspense>
     </main>
   );
 }
 
-async function QuestionArea({ params }: Pick<Props, "params">) {
+async function QuestionArea({ params, searchParams }: Props) {
   const { id } = await params;
 
   const question = await getMyQuestion(id);
@@ -45,8 +45,23 @@ async function QuestionArea({ params }: Pick<Props, "params">) {
     );
   }
 
+  // 프로젝트의 질문 목록에서 들어왔으면 뒤로 가기가 그 프로젝트로 가요.
+  const { project: projectId } = await searchParams;
+  const from = question.sources.find(
+    (source) => source.projectId === projectId,
+  );
+
   return (
-    <QuestionEditor key={question.id} question={question}>
+    <QuestionEditor
+      key={question.id}
+      question={question}
+      back={
+        from && {
+          href: `/projects/${from.projectId}`,
+          label: `${from.projectName} 프로젝트로 돌아가기`,
+        }
+      }
+    >
       <BestAnswer questionId={question.id} answer={question.bestAnswer}>
         <section className="flex flex-col gap-3">
           <h2 className="font-bold">내가 한 답변</h2>

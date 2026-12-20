@@ -9,7 +9,13 @@ import type { QuestionListItem } from "@/lib/questions";
 import { toRounds } from "@/lib/source-label";
 
 // 답변은 두 줄까지만 보이고, 더 길 때만 펼치기 버튼이 나와요. 질문을 누르면 질문 상세로 가요.
-export function FoldCard({ question }: { question: QuestionListItem }) {
+export function FoldCard({
+  question,
+  projectId,
+}: {
+  question: QuestionListItem;
+  projectId: string;
+}) {
   const [open, setOpen] = useState(false);
   const [long, setLong] = useState(false);
   const answer = useRef<HTMLParagraphElement>(null);
@@ -28,7 +34,8 @@ export function FoldCard({ question }: { question: QuestionListItem }) {
   return (
     <article className={card}>
       <Link
-        href={`/questions/${question.id}`}
+        // 질문 상세에서 뒤로 가면 이 프로젝트로 돌아오게 알려 줘요.
+        href={`/questions/${question.id}?project=${projectId}`}
         className={`block min-h-11 rounded-control ${focusRing}`}
       >
         <span className="block font-semibold break-words whitespace-pre-wrap">

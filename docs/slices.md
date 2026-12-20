@@ -28,7 +28,7 @@
 | S12 | 질문을 지워 휴지통으로 보낸다 | ⚪ 나중 | (D8) | [ ] |
 | S13 | 휴지통에서 되살리거나 완전 삭제한다 | ⚪ 나중 | (D8) | [ ] |
 | S14 | 핵심 행동이 기록된다 | ⚪ 나중 (사용자 테스트 전 필수) | 핵심 지표 (D9) | [O] |
-| S15 | 차수를 몰라도 질문을 적는다 | 디자인 적용 전 필수 | 흐름 1 · 지킬 것 3 | [ ] |
+| S15 | 차수를 몰라도 질문을 적는다 | 디자인 적용 전 필수 | 흐름 1 · 지킬 것 3 | [O] |
 
 **MVP 필수 묶음:** S1 → S2 + S3 + S8 (함께) → S5 → S6 → S10 → S11 (8개)
 - 이 여덟 개가 끝나면 "로그인 → 프로젝트 만들기 → 적기(카테고리) → 카테고리별로 보기 → 같은 질문 연결 → 찾기 → 답변 한 번 고치기 → 질문 내용 고치기"가 처음부터 끝까지 돌아간다.
@@ -59,7 +59,7 @@
 | 슬라이스 | 자기 파일 | SQL | 연결된 곳 |
 |---|---|---|---|
 | S1 로그인 | `app/login/`, `app/auth/`, `lib/auth.ts`, `proxy.ts` | 없음 | `app/page.tsx`의 `UserArea` |
-| S2 프로젝트와 질문 적기 | `app/page.tsx`, `app/projects/`, `lib/projects.ts`, `lib/questions.ts`, `components/question-list.tsx` | `…000000_s2_projects_questions.sql` | |
+| S2 프로젝트와 질문 적기 | `app/page.tsx`, `app/projects/`, `lib/projects.ts`, `lib/questions.ts`, `components/question-list.tsx`, `components/project-list.tsx` | `…000000_s2_projects_questions.sql` | |
 | S3 카테고리 고르기 | `app/projects/[id]/questions/new/category-field.tsx`, `components/category-badge.tsx`, `lib/categories.ts` | `…000001_s3_category.sql` | `question-form.tsx`, `actions.ts`, `question-list.tsx`, `lib/questions.ts` |
 | S5 같은 질문 연결하기 | `app/projects/[id]/questions/new/link/`, `lib/similar-questions.ts`, `lib/source-label.ts` | `…010000_s5_link_question.sql` | `page.tsx`, `question-form.tsx`, `question-list.tsx`, `lib/questions.ts` |
 | S6 단어로 질문 찾기 | `components/search/`, `lib/search.ts` | 없음 (S5의 `search_questions` 함수를 함께 쓴다) | `app/page.tsx` |
@@ -291,7 +291,7 @@
 - **PRD 기준:** 핵심 지표(다시 찾아 쓰기, 기록 시작, 찾기 성공, 한 번 고치기, 다시 오기) · decisions D9
 - **상태:** [O]
 
-## S15. 차수를 몰라도 질문을 적는다 · 디자인 적용 전 필수 · [ ]
+## S15. 차수를 몰라도 질문을 적는다 · 디자인 적용 전 필수 · [O]
 
 > 2026-12-20 추가: 질문 적기 화면을 "꼭 필요한 칸만"으로 정하면서, 꼭 받는 칸을 질문 하나로 줄였다.
 
@@ -309,4 +309,4 @@
   - 같은 질문을 같은 프로젝트에 차수 없이 두 번 연결하려 하면 안내가 보이고, 받은 횟수는 늘지 않는다.
   - 차수 없는 질문을 열어 차수 2를 채우면 상세와 목록에 "A회사 · 2차"가 보이고, 받은 횟수는 그대로다.
 - **PRD 기준:** 핵심 흐름 1 · 지킬 것 3 · decisions D4
-- **상태:** [ ]
+- **상태:** [O]

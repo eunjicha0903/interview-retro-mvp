@@ -8,11 +8,11 @@ import { FoldCard } from "./fold-card";
 
 // 프로젝트의 질문을 답변이 있는 것과 없는 것으로 나눠 보여 줘요.
 export function ProjectQuestions({
-  pathname,
+  projectId,
   questions,
   category,
 }: {
-  pathname: string;
+  projectId: string;
   questions: QuestionListItem[];
   category: Category | null;
 }) {
@@ -27,7 +27,10 @@ export function ProjectQuestions({
   return (
     <ListPendingProvider>
       <div className="flex flex-col gap-3">
-        <CategoryFilter pathname={pathname} selected={category} />
+        <CategoryFilter
+          pathname={`/projects/${projectId}`}
+          selected={category}
+        />
         <ListArea area="category">
           {groups.length === 0 ? (
             <EmptyCard
@@ -45,7 +48,7 @@ export function ProjectQuestions({
                   <ul className="flex flex-col gap-3">
                     {group.items.map((question) => (
                       <li key={question.id}>
-                        <FoldCard question={question} />
+                        <FoldCard question={question} projectId={projectId} />
                       </li>
                     ))}
                   </ul>

@@ -76,7 +76,7 @@ async function ProjectArea({ params, searchParams }: Props) {
         />
       ) : (
         <ProjectQuestions
-          pathname={`/projects/${project.id}`}
+          projectId={project.id}
           questions={questions.filter(
             (question) => !category || question.category === category,
           )}
