@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
-import { getCurrentUser } from "@/lib/auth";
+import { checkLogin } from "@/lib/auth";
 import { recordEvent } from "@/lib/events";
 import { createClient } from "@/lib/supabase/server";
 
@@ -13,7 +13,8 @@ export async function saveBestAnswer(
   questionId: string,
   answer: string,
 ): Promise<{ error?: string }> {
-  await getCurrentUser();
+  const loginError = await checkLogin();
+  if (loginError) return { error: loginError };
 
   const supabase = await createClient();
   const { data, error } = await supabase

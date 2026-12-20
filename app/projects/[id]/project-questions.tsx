@@ -1,5 +1,6 @@
 import { CategoryFilter } from "@/components/category-filter";
 import { Count } from "@/components/count";
+import { ListArea, ListPendingProvider } from "@/components/list-pending";
 import { EmptyCard } from "@/components/state-card";
 import type { Category } from "@/lib/categories";
 import type { QuestionListItem } from "@/lib/questions";
@@ -17,36 +18,43 @@ export function ProjectQuestions({
 }) {
   const groups = [
     { title: "답변이 있는 질문", items: questions.filter((q) => q.bestAnswer) },
-    { title: "답변이 없는 질문", items: questions.filter((q) => !q.bestAnswer) },
+    {
+      title: "답변이 없는 질문",
+      items: questions.filter((q) => !q.bestAnswer),
+    },
   ].filter((group) => group.items.length > 0);
 
   return (
-    <div className="flex flex-col gap-3">
-      <CategoryFilter pathname={pathname} selected={category} />
-      {groups.length === 0 ? (
-        <EmptyCard
-          title={`'${category}' 질문이 아직 없어요`}
-          description="다른 카테고리도 골라 보세요"
-        />
-      ) : (
-        <div className="mt-3 flex flex-col gap-10">
-          {groups.map((group) => (
-            <section key={group.title} className="flex flex-col gap-3">
-              <div className="flex items-center justify-between gap-3">
-                <h2 className="font-bold">{group.title}</h2>
-                <Count value={group.items.length} />
-              </div>
-              <ul className="flex flex-col gap-3">
-                {group.items.map((question) => (
-                  <li key={question.id}>
-                    <FoldCard question={question} />
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ))}
-        </div>
-      )}
-    </div>
+    <ListPendingProvider>
+      <div className="flex flex-col gap-3">
+        <CategoryFilter pathname={pathname} selected={category} />
+        <ListArea area="category">
+          {groups.length === 0 ? (
+            <EmptyCard
+              title={`'${category}' 질문이 아직 없어요`}
+              description="다른 카테고리도 골라 보세요"
+            />
+          ) : (
+            <div className="mt-3 flex flex-col gap-10">
+              {groups.map((group) => (
+                <section key={group.title} className="flex flex-col gap-3">
+                  <div className="flex items-center justify-between gap-3">
+                    <h2 className="font-bold">{group.title}</h2>
+                    <Count value={group.items.length} />
+                  </div>
+                  <ul className="flex flex-col gap-3">
+                    {group.items.map((question) => (
+                      <li key={question.id}>
+                        <FoldCard question={question} />
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              ))}
+            </div>
+          )}
+        </ListArea>
+      </div>
+    </ListPendingProvider>
   );
 }

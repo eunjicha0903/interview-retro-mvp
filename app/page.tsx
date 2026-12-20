@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { signOut } from "@/app/auth/actions";
 import { CategoryQuestions } from "@/components/category-questions";
+import { ListArea, ListPendingProvider } from "@/components/list-pending";
 import { ProjectMenu } from "@/components/project-menu";
 import { SearchBox } from "@/components/search/search-box";
 import { SearchResults } from "@/components/search/search-results";
@@ -31,14 +32,18 @@ export default function Home({ searchParams }: Props) {
         </form>
       </header>
 
-      <div className="flex flex-col gap-3">
-        <SearchBox searchParams={searchParams} />
-        <Suspense fallback={<LoadingCard />}>
-          <SearchResults searchParams={searchParams}>
-            <MyQuestions searchParams={searchParams} />
-          </SearchResults>
-        </Suspense>
-      </div>
+      <ListPendingProvider>
+        <div className="flex flex-col gap-3">
+          <SearchBox searchParams={searchParams} />
+          <ListArea area="search">
+            <Suspense fallback={<LoadingCard />}>
+              <SearchResults searchParams={searchParams}>
+                <MyQuestions searchParams={searchParams} />
+              </SearchResults>
+            </Suspense>
+          </ListArea>
+        </div>
+      </ListPendingProvider>
     </main>
   );
 }

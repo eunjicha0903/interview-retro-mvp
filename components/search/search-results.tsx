@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Count } from "@/components/count";
 import { TrackResultOpen } from "@/components/events/track";
+import { ListLink } from "@/components/list-pending";
 import { EmptyCard, ErrorCard } from "@/components/state-card";
 import { linkCard, subButton } from "@/components/styles";
 import { MAX_RESULTS, searchMyQuestions } from "@/lib/search";
@@ -25,9 +26,9 @@ export async function SearchResults({
         <h2 className="min-w-0 font-bold break-words">
           &lsquo;{query}&rsquo; 찾은 결과
         </h2>
-        <Link href="/" className={`${subButton} shrink-0`}>
+        <ListLink area="search" href="/" className={`${subButton} shrink-0`}>
           전체 보기
-        </Link>
+        </ListLink>
       </div>
       <ResultList query={query} />
     </section>

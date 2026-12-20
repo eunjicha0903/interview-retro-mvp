@@ -42,6 +42,9 @@ export async function sendLoginLink(
 ): Promise<LoginState> {
   const email = String(formData.get("email") ?? "").trim();
 
+  if (!email) {
+    return { status: "error", message: "꼭 적어야 해요.", email };
+  }
   if (!EMAIL_PATTERN.test(email)) {
     return { status: "error", message: "이메일 형식을 확인해 주세요.", email };
   }

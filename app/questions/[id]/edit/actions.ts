@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { getCurrentUser } from "@/lib/auth";
+import { checkLogin } from "@/lib/auth";
 import { checkCategory } from "@/lib/categories";
 import { checkRound } from "@/lib/round";
 import { createClient } from "@/lib/supabase/server";
@@ -18,8 +18,6 @@ export async function saveQuestionEdit(
   questionId: string,
   formData: FormData,
 ): Promise<EditResult> {
-  await getCurrentUser();
-
   const read = (name: keyof EditValues) =>
     String(formData.get(name) ?? "").trim();
   const values: EditValues = {
@@ -33,6 +31,9 @@ export async function saveQuestionEdit(
   const category = checkCategory(values.category);
   if (category.error) errors.category = category.error;
   if (Object.keys(errors).length > 0) return { values, errors };
+
+  const loginError = await checkLogin();
+  if (loginError) return { values, errors: { form: loginError } };
 
   const supabase = await createClient();
   const { data, error } = await supabase
@@ -74,8 +75,6 @@ export async function saveRound(
   sourceId: string,
   formData: FormData,
 ): Promise<RoundResult> {
-  await getCurrentUser();
-
   const read = (name: keyof RoundValues) =>
     String(formData.get(name) ?? "").trim();
   const values: RoundValues = {
@@ -85,6 +84,9 @@ export async function saveRound(
 
   const round = checkRound(values.round);
   if (round.error) return { values, errors: { round: round.error } };
+
+  const loginError = await checkLogin();
+  if (loginError) return { values, errors: { form: loginError } };
 
   const supabase = await createClient();
   const { data, error } = await supabase
@@ -97,7 +99,9 @@ export async function saveRound(
   if (error?.code === "23505") {
     return {
       values,
-      errors: { round: "같은 회사와 차수가 이미 있어요. 차수를 확인해 주세요." },
+      errors: {
+        round: "같은 회사와 차수가 이미 있어요. 차수를 확인해 주세요.",
+      },
     };
   }
   if (error) {
@@ -120,7 +124,8 @@ export async function saveRound(
 export async function removeSource(
   sourceId: string,
 ): Promise<{ error?: string }> {
-  await getCurrentUser();
+  const loginError = await checkLogin();
+  if (loginError) return { error: loginError };
 
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("remove_question_source", {

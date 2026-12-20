@@ -1,5 +1,6 @@
 import { CategoryFilter } from "@/components/category-filter";
 import { Count } from "@/components/count";
+import { ListArea } from "@/components/list-pending";
 import { QuestionList } from "@/components/question-list";
 import { EmptyCard, ErrorCard } from "@/components/state-card";
 import { toCategory } from "@/lib/categories";
@@ -45,20 +46,22 @@ export async function CategoryQuestions({
   return (
     <>
       <CategoryFilter pathname="/" selected={category} />
-      <section className="mt-7 flex flex-col gap-3">
-        <div className="flex items-center justify-between gap-3">
-          <h2 className="font-bold">모든 질문</h2>
-          <Count value={questions.length} />
-        </div>
-        {questions.length > 0 ? (
-          <QuestionList questions={questions} />
-        ) : (
-          <EmptyCard
-            title={`'${category}' 질문이 아직 없어요`}
-            description="다른 카테고리도 골라 보세요"
-          />
-        )}
-      </section>
+      <ListArea area="category">
+        <section className="mt-7 flex flex-col gap-3">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="font-bold">모든 질문</h2>
+            <Count value={questions.length} />
+          </div>
+          {questions.length > 0 ? (
+            <QuestionList questions={questions} />
+          ) : (
+            <EmptyCard
+              title={`'${category}' 질문이 아직 없어요`}
+              description="다른 카테고리도 골라 보세요"
+            />
+          )}
+        </section>
+      </ListArea>
     </>
   );
 }

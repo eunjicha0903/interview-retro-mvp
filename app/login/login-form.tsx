@@ -1,17 +1,35 @@
 "use client";
 
-import { useActionState } from "react";
+import { unstable_rethrow } from "next/navigation";
+import { useActionState, useState } from "react";
 import { Field } from "@/components/field";
 import { ErrorCard } from "@/components/state-card";
-import { card, field, mainButton } from "@/components/styles";
+import { card, field, mainButton, subButton } from "@/components/styles";
 import { sendLoginLink, type LoginState } from "./actions";
 
 const initialState: LoginState = { status: "idle" };
 
-export function LoginForm({ linkError }: { linkError: boolean }) {
-  const [state, action, pending] = useActionState(sendLoginLink, initialState);
+export function LoginForm({ notice }: { notice?: string }) {
+  const [state, action, pending] = useActionState(
+    async (prev: LoginState, formData: FormData): Promise<LoginState> => {
+      try {
+        return await sendLoginLink(prev, formData);
+      } catch (error) {
+        unstable_rethrow(error);
+        return {
+          status: "error",
+          message:
+            "메일을 보내지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.",
+          email: String(formData.get("email") ?? ""),
+        };
+      }
+    },
+    initialState,
+  );
+  // 메일을 보낸 뒤 "이메일 다시 적기"를 누르면, 적었던 이메일 그대로 입력 칸으로 돌아가요.
+  const [closedState, setClosedState] = useState<LoginState>();
 
-  if (state.status === "sent") {
+  if (state.status === "sent" && state !== closedState) {
     return (
       <div className={`${card} py-10 text-center`} role="status">
         <p className="font-semibold">메일을 보냈어요</p>
@@ -19,15 +37,23 @@ export function LoginForm({ linkError }: { linkError: boolean }) {
           {state.email} 받은편지함에서 가장 최근에 온 로그인 링크를 눌러 주세요.
           링크는 한 번만 쓸 수 있어요.
         </p>
+        <p className="mt-6 text-sm text-sub">
+          메일이 오지 않았거나 주소가 틀렸나요?
+        </p>
+        <button
+          type="button"
+          onClick={() => setClosedState(state)}
+          className={`${subButton} mt-2`}
+        >
+          이메일 다시 적기
+        </button>
       </div>
     );
   }
 
   return (
-    <form action={action} className="flex flex-col gap-3">
-      {linkError && state.status === "idle" && (
-        <ErrorCard text="로그인 링크가 만료됐거나 올바르지 않아요. 이메일을 다시 보내 주세요." />
-      )}
+    <form action={action} noValidate className="flex flex-col gap-3">
+      {notice && state.status === "idle" && <ErrorCard text={notice} />}
       <div className={card}>
         <Field
           label="이메일"
@@ -37,8 +63,7 @@ export function LoginForm({ linkError }: { linkError: boolean }) {
           <input
             type="email"
             name="email"
-            required
-            defaultValue={state.status === "error" ? state.email : ""}
+            defaultValue={state.status === "idle" ? "" : state.email}
             placeholder="you@example.com"
             className={field}
           />

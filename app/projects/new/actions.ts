@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { getCurrentUser } from "@/lib/auth";
+import { checkLogin } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 
 export type ProjectFormState = { name: string; error?: string };
@@ -12,13 +12,14 @@ export async function createProject(
   _prev: ProjectFormState,
   formData: FormData,
 ): Promise<ProjectFormState> {
-  await getCurrentUser();
-
   // "A 회사"와 "A  회사"가 다른 프로젝트가 되지 않게 띄어쓰기를 하나로 맞춰요.
   const name = String(formData.get("name") ?? "")
     .trim()
     .replace(/\s+/g, " ");
   if (!name) return { name, error: "꼭 적어야 해요." };
+
+  const loginError = await checkLogin();
+  if (loginError) return { name, error: loginError };
 
   const supabase = await createClient();
   const { data, error } = await supabase

@@ -1,11 +1,17 @@
 "use client";
 
+import { unstable_rethrow } from "next/navigation";
 import { useActionState, useState, type ReactNode } from "react";
 import { BottomBar } from "@/components/bottom-bar";
 import { Field, FieldError } from "@/components/field";
 import { RoundField } from "@/components/round-field";
 import { card, field, mainButton, subButton } from "@/components/styles";
-import { saveQuestion, type QuestionFormState } from "./actions";
+import { SAVE_OFFLINE } from "@/lib/messages";
+import {
+  saveQuestion,
+  type QuestionFormState,
+  type QuestionValues,
+} from "./actions";
 import { CategoryField } from "./category-field";
 
 const initialState: QuestionFormState = {
@@ -31,7 +37,27 @@ export function QuestionForm({
   children?: ReactNode;
 }) {
   const [state, action, pending] = useActionState(
-    saveQuestion.bind(null, projectId),
+    async (prev: QuestionFormState, formData: FormData) => {
+      try {
+        return await saveQuestion(projectId, prev, formData);
+      } catch (error) {
+        unstable_rethrow(error); // 저장한 뒤 화면 옮기기는 그대로 둬요.
+        // 인터넷이 끊겨도 적던 내용은 남겨요.
+        const read = (name: keyof QuestionValues) =>
+          String(formData.get(name) ?? "");
+        return {
+          values: {
+            text: read("text"),
+            bestAnswer: read("bestAnswer"),
+            round: read("round"),
+            category: read("category"),
+            myAnswer: read("myAnswer"),
+            roundNote: read("roundNote"),
+          },
+          errors: { form: SAVE_OFFLINE },
+        };
+      }
+    },
     initialState,
   );
   // 꼭 필요한 칸만 먼저 보여 주고, 나머지는 눌러서 펼쳐요.
@@ -39,11 +65,7 @@ export function QuestionForm({
   const { values, errors } = state;
 
   return (
-    <form
-      action={action}
-      noValidate
-      className="flex flex-1 flex-col gap-10"
-    >
+    <form action={action} noValidate className="flex flex-1 flex-col gap-10">
       <div className={`${card} flex flex-col gap-6`}>
         <div className="flex flex-col gap-3">
           <Field label="질문" required error={errors.text}>

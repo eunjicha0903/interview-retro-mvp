@@ -2,9 +2,9 @@
 
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
+import { redirect, unstable_rethrow } from "next/navigation";
 import { after } from "next/server";
-import { getCurrentUser } from "@/lib/auth";
+import { checkLogin } from "@/lib/auth";
 import { checkCategory } from "@/lib/categories";
 import { recordEvent } from "@/lib/events";
 import { getMyProject } from "@/lib/projects";
@@ -32,8 +32,6 @@ export async function saveQuestion(
   _prev: QuestionFormState,
   formData: FormData,
 ): Promise<QuestionFormState> {
-  await getCurrentUser();
-
   const read = (name: keyof QuestionValues) =>
     String(formData.get(name) ?? "").trim();
   const values: QuestionValues = {
@@ -53,8 +51,21 @@ export async function saveQuestion(
   if (category.error) errors.category = category.error;
   if (Object.keys(errors).length > 0) return { values, errors };
 
+  const loginError = await checkLogin();
+  if (loginError) return { values, errors: { form: loginError } };
+
   // 주소만 바꿔 남의 프로젝트에 저장하려는 경우를 막아요. DB에서도 한 번 더 막아요.
-  const project = await getMyProject(projectId);
+  let project;
+  try {
+    project = await getMyProject(projectId);
+  } catch (error) {
+    unstable_rethrow(error);
+    console.error("프로젝트를 확인하지 못했어요:", error);
+    return {
+      values,
+      errors: { form: "저장하지 못했어요. 잠시 뒤에 다시 시도해 주세요." },
+    };
+  }
   if (!project) {
     return { values, errors: { form: "프로젝트를 찾을 수 없어요." } };
   }

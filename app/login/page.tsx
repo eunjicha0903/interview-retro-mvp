@@ -3,6 +3,15 @@ import { LoadingCard } from "@/components/state-card";
 import { page } from "@/components/styles";
 import { LoginForm } from "./login-form";
 
+// 주소의 ?error= 값에 따라 로그인 화면 위에 보여 줄 안내예요.
+const NOTICES = new Map([
+  [
+    "link",
+    "로그인 링크가 만료됐거나 올바르지 않아요. 이메일을 다시 보내 주세요.",
+  ],
+  ["expired", "로그인이 풀렸어요. 이메일로 다시 로그인해 주세요."],
+]);
+
 export default function LoginPage({ searchParams }: PageProps<"/login">) {
   return (
     <main className={page}>
@@ -26,5 +35,9 @@ async function LoginArea({
   searchParams: PageProps<"/login">["searchParams"];
 }) {
   const { error } = await searchParams;
-  return <LoginForm linkError={error === "link"} />;
+  return (
+    <LoginForm
+      notice={typeof error === "string" ? NOTICES.get(error) : undefined}
+    />
+  );
 }

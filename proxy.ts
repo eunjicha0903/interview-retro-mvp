@@ -40,12 +40,21 @@ export async function proxy(request: NextRequest) {
   const isLoggedIn = Boolean(data?.claims?.sub);
 
   const path = request.nextUrl.pathname;
-  const isPublic = PUBLIC_PATHS.some((p) => path === p || path.startsWith(`${p}/`));
+  const isPublic = PUBLIC_PATHS.some(
+    (p) => path === p || path.startsWith(`${p}/`),
+  );
 
-  if (!isLoggedIn && !isPublic) {
+  // 저장 같은 서버 액션은 보내지 않고 통과시켜요. 액션이 스스로 로그인을 확인하고,
+  // 적던 글을 지우지 않은 채 안내를 보여 줘요 (lib/auth.ts의 checkLogin).
+  const isAction =
+    request.method === "POST" && request.headers.has("next-action");
+
+  if (!isLoggedIn && !isPublic && !isAction) {
     return redirectKeepingCookies(request, response, "/login");
   }
-  if (isLoggedIn && path === "/login") {
+  // error=expired는 쿠키는 있지만 로그인이 무효라는 표시예요. 되돌려 보내면 끝없이 돌아요.
+  const isExpired = request.nextUrl.searchParams.get("error") === "expired";
+  if (isLoggedIn && path === "/login" && !isExpired) {
     return redirectKeepingCookies(request, response, "/");
   }
 

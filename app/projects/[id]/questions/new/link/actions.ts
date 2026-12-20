@@ -2,9 +2,9 @@
 
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
+import { redirect, unstable_rethrow } from "next/navigation";
 import { after } from "next/server";
-import { getCurrentUser } from "@/lib/auth";
+import { checkLogin } from "@/lib/auth";
 import { recordEvent } from "@/lib/events";
 import { getMyProject } from "@/lib/projects";
 import { checkRound } from "@/lib/round";
@@ -29,7 +29,8 @@ export type LinkFormState = {
 export async function findSimilarQuestions(
   text: string,
 ): Promise<SimilarQuestion[] | null> {
-  await getCurrentUser();
+  // 적는 도중에 로그인이 풀려도 다른 화면으로 보내지 않아요.
+  if (await checkLogin()) return null;
   return getSimilarQuestions(String(text).slice(0, 500));
 }
 
@@ -40,8 +41,6 @@ export async function linkQuestion(
   _prev: LinkFormState,
   formData: FormData,
 ): Promise<LinkFormState> {
-  await getCurrentUser();
-
   const read = (name: keyof LinkValues) =>
     String(formData.get(name) ?? "").trim();
   const values: LinkValues = {
@@ -53,7 +52,20 @@ export async function linkQuestion(
   const round = checkRound(values.round); // S15
   if (round.error) return { values, errors: { round: round.error } };
 
-  const project = await getMyProject(projectId);
+  const loginError = await checkLogin();
+  if (loginError) return { values, errors: { form: loginError } };
+
+  let project;
+  try {
+    project = await getMyProject(projectId);
+  } catch (error) {
+    unstable_rethrow(error);
+    console.error("프로젝트를 확인하지 못했어요:", error);
+    return {
+      values,
+      errors: { form: "저장하지 못했어요. 잠시 뒤에 다시 시도해 주세요." },
+    };
+  }
   if (!project) {
     return { values, errors: { form: "프로젝트를 찾을 수 없어요." } };
   }
@@ -74,7 +86,9 @@ export async function linkQuestion(
     const place = toPlace({ projectName: project.name, round: round.value });
     return {
       values,
-      errors: { round: `이 질문은 ${place}에 이미 있어요. 차수를 확인해 주세요.` },
+      errors: {
+        round: `이 질문은 ${place}에 이미 있어요. 차수를 확인해 주세요.`,
+      },
     };
   }
   if (error) {

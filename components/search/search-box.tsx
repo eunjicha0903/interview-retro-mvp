@@ -1,7 +1,7 @@
-import Form from "next/form";
 import { Suspense } from "react";
 import { TrackSearch } from "@/components/events/track";
 import { Icon } from "@/components/icon";
+import { ListSearchForm } from "@/components/list-pending";
 import { focusRing } from "@/components/styles";
 import { readQuery, type SearchParams } from "./search-query";
 
@@ -27,7 +27,7 @@ async function CurrentSearchForm({
 
 function SearchForm({ query }: { query: string }) {
   return (
-    <Form action="/" role="search" className="relative">
+    <ListSearchForm>
       <span className="pointer-events-none absolute inset-y-0 left-5 flex items-center">
         <Icon name="search" />
       </span>
@@ -43,6 +43,6 @@ function SearchForm({ query }: { query: string }) {
         defaultValue={query}
         className={`min-h-13 w-full rounded-control bg-card pr-5 pl-13 placeholder:text-sub ${focusRing}`}
       />
-    </Form>
+    </ListSearchForm>
   );
 }

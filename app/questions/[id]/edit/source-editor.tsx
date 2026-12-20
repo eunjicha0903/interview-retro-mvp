@@ -2,6 +2,7 @@
 
 import { startTransition, useState, useTransition } from "react";
 import { Count } from "@/components/count";
+import { FieldError } from "@/components/field";
 import { card, subButton } from "@/components/styles";
 import type { QuestionDetail } from "@/lib/question-detail";
 import { toPlace } from "@/lib/source-label";
@@ -20,7 +21,8 @@ export function SourceEditor({ sources }: { sources: Source[] }) {
 
   function remove(source: Source) {
     const place = toPlace(source);
-    if (!confirm(`받은 곳에서 ‘${place}’을(를) 뺄까요? 되돌릴 수 없어요.`)) return;
+    if (!confirm(`받은 곳에서 ‘${place}’을(를) 뺄까요? 되돌릴 수 없어요.`))
+      return;
 
     setError(undefined);
     startRemoving(async () => {
@@ -81,11 +83,7 @@ export function SourceEditor({ sources }: { sources: Source[] }) {
           </li>
         ))}
       </ul>
-      {error && (
-        <p className="text-sm text-error" role="alert">
-          {error}
-        </p>
-      )}
+      <FieldError>{error}</FieldError>
     </section>
   );
 }

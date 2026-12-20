@@ -1,5 +1,6 @@
 "use client";
 
+import { unstable_rethrow } from "next/navigation";
 import { useActionState } from "react";
 import { BottomBar } from "@/components/bottom-bar";
 import { Count } from "@/components/count";
@@ -7,7 +8,8 @@ import { Field, FieldError, FieldLabel } from "@/components/field";
 import { RoundField } from "@/components/round-field";
 import { card, field, mainButton, subButton } from "@/components/styles";
 import type { SimilarQuestion } from "@/lib/similar-questions";
-import { linkQuestion } from "./actions";
+import { SAVE_OFFLINE } from "@/lib/messages";
+import { linkQuestion, type LinkFormState } from "./actions";
 
 // 후보를 고른 상태예요. 예전 질문에 받은 곳만 더해요.
 export function LinkForm({
@@ -20,7 +22,23 @@ export function LinkForm({
   onCancel: () => void;
 }) {
   const [{ values, errors }, action, pending] = useActionState(
-    linkQuestion.bind(null, projectId, question.id),
+    async (prev: LinkFormState, formData: FormData): Promise<LinkFormState> => {
+      try {
+        return await linkQuestion(projectId, question.id, prev, formData);
+      } catch (error) {
+        unstable_rethrow(error); // 저장한 뒤 화면 옮기기는 그대로 둬요.
+        // 인터넷이 끊겨도 적던 내용은 남겨요.
+        const read = (name: string) => String(formData.get(name) ?? "");
+        return {
+          values: {
+            round: read("round"),
+            roundNote: read("roundNote"),
+            myAnswer: read("myAnswer"),
+          },
+          errors: { form: SAVE_OFFLINE },
+        };
+      }
+    },
     { errors: {} },
   );
 
