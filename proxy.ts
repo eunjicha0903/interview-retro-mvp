@@ -3,10 +3,13 @@ import { NextResponse, type NextRequest } from "next/server";
 
 // 로그인하지 않아도 들어갈 수 있는 주소
 const PUBLIC_PATHS = ["/login", "/auth/callback"];
+// 소개 화면 파일의 자리예요. 사람들에게는 항상 / 주소로만 보여요.
+const LANDING_PATH = "/landing";
 
 // 모든 요청 앞에서 실행돼요.
 // 1) Supabase 로그인 상태(쿠키)를 새로 고치고
-// 2) 로그인 안 한 사람은 /login으로, 로그인한 사람이 /login에 오면 /로 보내요.
+// 2) 로그인 안 한 사람은 /에서 소개 화면을 보고, 다른 화면에서는 /login으로 가요.
+//    로그인한 사람이 /login에 오면 /로 보내요.
 // 진짜 권한 확인은 데이터 가까운 곳(lib/auth.ts, DB의 RLS)에서 한 번 더 해요.
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
@@ -49,6 +52,16 @@ export async function proxy(request: NextRequest) {
   const isAction =
     request.method === "POST" && request.headers.has("next-action");
 
+  // 소개 화면은 / 주소 하나로만 열어요.
+  if (path === LANDING_PATH) {
+    return redirectKeepingCookies(request, response, "/");
+  }
+  if (!isLoggedIn && path === "/" && !isAction) {
+    const url = request.nextUrl.clone();
+    url.pathname = LANDING_PATH;
+    return keepCookies(response, NextResponse.rewrite(url, { request }));
+  }
+
   if (!isLoggedIn && !isPublic && !isAction) {
     return redirectKeepingCookies(request, response, "/login");
   }
@@ -70,9 +83,12 @@ function redirectKeepingCookies(
   const url = request.nextUrl.clone();
   url.pathname = to;
   url.search = "";
-  const redirect = NextResponse.redirect(url);
-  from.cookies.getAll().forEach((cookie) => redirect.cookies.set(cookie));
-  return redirect;
+  return keepCookies(from, NextResponse.redirect(url));
+}
+
+function keepCookies(from: NextResponse, to: NextResponse) {
+  from.cookies.getAll().forEach((cookie) => to.cookies.set(cookie));
+  return to;
 }
 
 export const config = {
