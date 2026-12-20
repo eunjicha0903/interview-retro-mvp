@@ -1,20 +1,26 @@
 "use client";
 
 import { startTransition, useState, useTransition } from "react";
+import { Count } from "@/components/count";
+import { card, subButton } from "@/components/styles";
 import type { QuestionDetail } from "@/lib/question-detail";
+import { toPlace } from "@/lib/source-label";
 import { removeSource } from "./actions";
+import { RoundForm } from "./round-form";
 
 type Source = QuestionDetail["sources"][number];
 
-// 잘못 넣은 받은 곳을 빼는 목록이에요. 누르면 저장 버튼과 상관없이 바로 빠져요.
+// 받은 곳의 차수를 고치거나, 잘못 넣은 받은 곳을 빼는 목록이에요.
+// 위쪽 질문 고치기의 저장 버튼과 상관없이 하나씩 바로 바뀌어요.
 export function SourceEditor({ sources }: { sources: Source[] }) {
   const [error, setError] = useState<string>();
+  const [editingId, setEditingId] = useState<string>(); // S15
   const [pending, startRemoving] = useTransition();
   const isLast = sources.length <= 1;
 
   function remove(source: Source) {
-    const place = `${source.projectName} ${source.round}차`;
-    if (!confirm(`받은 곳에서 ${place}를 뺄까요? 되돌릴 수 없어요.`)) return;
+    const place = toPlace(source);
+    if (!confirm(`받은 곳에서 ‘${place}’을(를) 뺄까요? 되돌릴 수 없어요.`)) return;
 
     setError(undefined);
     startRemoving(async () => {
@@ -26,37 +32,57 @@ export function SourceEditor({ sources }: { sources: Source[] }) {
   }
 
   return (
-    <section>
-      <h2 className="font-semibold">받은 곳 · {sources.length}회</h2>
-      <p className="mt-1 text-sm">
+    <section className="flex flex-col gap-3">
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="font-bold">받은 곳</h2>
+        <Count value={sources.length} unit="회" />
+      </div>
+      <p className="text-sm text-sub">
         {isLast
           ? "받은 곳은 하나 이상 있어야 해서 뺄 수 없어요."
           : "빼기를 누르면 바로 빠져요."}
       </p>
-      <ul className="mt-2 flex flex-col gap-2">
+      <ul className="flex flex-col gap-3">
         {sources.map((source) => (
-          <li
-            key={source.id}
-            className="flex items-center justify-between gap-3 rounded border p-3"
-          >
-            <span className="min-w-0 break-words">
-              {source.projectName} · {source.round}차
+          <li key={source.id} className={card}>
+            <p className="break-words">
+              {toPlace(source, " · ")}
               {source.roundNote && ` (${source.roundNote})`}
-            </span>
-            <button
-              type="button"
-              disabled={isLast || pending}
-              aria-label={`${source.projectName} ${source.round}차 빼기`}
-              onClick={() => remove(source)}
-              className="shrink-0 rounded border px-3 py-1 text-sm disabled:opacity-50"
-            >
-              빼기
-            </button>
+            </p>
+            {editingId === source.id ? (
+              <RoundForm
+                source={source}
+                onClose={() =>
+                  setEditingId((id) => (id === source.id ? undefined : id))
+                }
+              />
+            ) : (
+              <div className="mt-3 flex gap-2">
+                <button
+                  type="button"
+                  disabled={pending}
+                  aria-label={`${toPlace(source)} 차수 ${source.round === null ? "적기" : "고치기"}`}
+                  onClick={() => setEditingId(source.id)}
+                  className={subButton}
+                >
+                  {source.round === null ? "차수 적기" : "차수 고치기"}
+                </button>
+                <button
+                  type="button"
+                  disabled={isLast || pending}
+                  aria-label={`${toPlace(source)} 빼기`}
+                  onClick={() => remove(source)}
+                  className={subButton}
+                >
+                  빼기
+                </button>
+              </div>
+            )}
           </li>
         ))}
       </ul>
       {error && (
-        <p className="mt-2 text-sm text-red-600" role="alert">
+        <p className="text-sm text-error" role="alert">
           {error}
         </p>
       )}

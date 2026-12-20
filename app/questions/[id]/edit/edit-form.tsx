@@ -1,23 +1,31 @@
 "use client";
 
-import { startTransition, useActionState } from "react";
+import {
+  startTransition,
+  useActionState,
+  useId,
+  type ReactNode,
+} from "react";
 import { CategoryField } from "@/app/projects/[id]/questions/new/category-field";
-import { Field } from "@/components/field";
+import { BottomBar } from "@/components/bottom-bar";
+import { Field, FieldError } from "@/components/field";
+import { card, field, mainButton, subButton } from "@/components/styles";
 import type { QuestionDetail } from "@/lib/question-detail";
 import { saveQuestionEdit, type EditResult } from "./actions";
 
-const inputStyle = "w-full rounded border px-3 py-2";
-
-// 질문 문장, 카테고리, 내가 한 답변을 고치는 칸이에요.
+// 질문 문장, 내가 한 답변, 카테고리를 고치는 칸이에요. children은 저장 버튼 위에 보여요.
 export function EditForm({
   question,
   onCancel,
   onSaved,
+  children,
 }: {
   question: QuestionDetail;
   onCancel: () => void;
   onSaved: () => void;
+  children: ReactNode;
 }) {
+  const formId = useId();
   const [{ values, errors }, action, pending] = useActionState(
     async (_prev: EditResult, formData: FormData): Promise<EditResult> => {
       try {
@@ -49,47 +57,54 @@ export function EditForm({
   );
 
   return (
-    <form action={action} noValidate className="flex flex-col gap-4">
-      <h1 className="text-xl font-semibold">질문 고치기</h1>
-      <Field label="질문" required error={errors.text}>
-        <textarea
-          name="text"
-          rows={2}
-          defaultValue={values.text}
-          className={inputStyle}
-        />
-      </Field>
-      <CategoryField value={values.category} error={errors.category} />
-      <Field label="내가 한 답변">
-        <textarea
-          name="myAnswer"
-          rows={5}
-          defaultValue={values.myAnswer}
-          className={inputStyle}
-        />
-      </Field>
-      {errors.form && (
-        <p className="text-sm text-red-600" role="alert">
-          {errors.form}
-        </p>
-      )}
-      <div className="flex gap-2">
-        <button
-          type="submit"
-          disabled={pending}
-          className="rounded bg-black px-4 py-2 text-white disabled:opacity-50"
-        >
-          {pending ? "저장 중…" : "저장"}
-        </button>
+    <>
+      <h1 className="flex min-h-11 items-center text-xl font-bold">
+        질문 고치기
+      </h1>
+      <form
+        id={formId}
+        action={action}
+        noValidate
+        className={`${card} flex flex-col gap-6`}
+      >
+        <Field label="질문" required error={errors.text}>
+          <textarea
+            name="text"
+            rows={2}
+            defaultValue={values.text}
+            className={field}
+          />
+        </Field>
+        <Field label="내가 한 답변">
+          <textarea
+            name="myAnswer"
+            rows={5}
+            defaultValue={values.myAnswer}
+            className={field}
+          />
+        </Field>
+        <CategoryField value={values.category} error={errors.category} />
+        <FieldError>{errors.form}</FieldError>
+      </form>
+      {children}
+      <BottomBar>
         <button
           type="button"
           disabled={pending}
           onClick={onCancel}
-          className="rounded border px-4 py-2 disabled:opacity-50"
+          className={subButton}
         >
           취소
         </button>
-      </div>
-    </form>
+        <button
+          type="submit"
+          form={formId}
+          disabled={pending}
+          className={`${mainButton} flex-1`}
+        >
+          {pending ? "저장 중…" : "저장"}
+        </button>
+      </BottomBar>
+    </>
   );
 }

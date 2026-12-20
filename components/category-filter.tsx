@@ -1,7 +1,8 @@
 import Link from "next/link";
+import { chip, chipSelected } from "@/components/styles";
 import { CATEGORIES, type Category } from "@/lib/categories";
 
-// S8. 목록 위의 거르기 버튼이에요. 누르면 주소에 ?category=가 붙어요.
+// S8. 목록 위의 거르기 칩이에요. 누르면 주소에 ?category=가 붙어요.
 export function CategoryFilter({
   pathname,
   selected,
@@ -10,14 +11,14 @@ export function CategoryFilter({
   selected: Category | null;
 }) {
   return (
-    <nav aria-label="카테고리" className="mb-3 flex flex-wrap gap-2">
+    <nav aria-label="카테고리" className="flex flex-wrap gap-2">
       {[null, ...CATEGORIES].map((category) => (
         <Link
           key={category ?? "전체"}
           href={category ? { pathname, query: { category } } : pathname}
           aria-current={category === selected ? "page" : undefined}
-          className={`rounded border px-3 py-1 text-sm ${
-            category === selected ? "bg-black text-white" : ""
+          className={`${chip} px-3 ${
+            category === selected ? chipSelected : "bg-card"
           }`}
         >
           {category ?? "전체"}

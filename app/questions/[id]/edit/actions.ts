@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { getCurrentUser } from "@/lib/auth";
 import { checkCategory } from "@/lib/categories";
+import { checkRound } from "@/lib/round";
 import { createClient } from "@/lib/supabase/server";
 
 export type EditValues = { text: string; category: string; myAnswer: string };
@@ -55,6 +56,60 @@ export async function saveQuestionEdit(
   // 없는 질문이거나 남의 질문이면 DB 권한(RLS)이 막아서 고쳐진 것이 없어요.
   if (data.length === 0) {
     return { values, errors: { form: "질문을 찾을 수 없어요." } };
+  }
+
+  revalidatePath("/", "layout");
+  return { values, errors: {} };
+}
+
+export type RoundValues = { round: string; roundNote: string };
+
+export type RoundResult = {
+  values: RoundValues;
+  errors: { round?: string; form?: string };
+};
+
+// S15. 받은 곳의 차수와 차수 메모를 적거나 고쳐요. 비우면 차수 없음이 돼요.
+export async function saveRound(
+  sourceId: string,
+  formData: FormData,
+): Promise<RoundResult> {
+  await getCurrentUser();
+
+  const read = (name: keyof RoundValues) =>
+    String(formData.get(name) ?? "").trim();
+  const values: RoundValues = {
+    round: read("round"),
+    roundNote: read("roundNote"),
+  };
+
+  const round = checkRound(values.round);
+  if (round.error) return { values, errors: { round: round.error } };
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("question_sources")
+    .update({ round: round.value, round_note: values.roundNote || null })
+    .eq("id", sourceId)
+    .select("id");
+
+  // 23505 = 같은 질문·프로젝트·차수가 이미 있다는 DB 오류 번호
+  if (error?.code === "23505") {
+    return {
+      values,
+      errors: { round: "같은 회사와 차수가 이미 있어요. 차수를 확인해 주세요." },
+    };
+  }
+  if (error) {
+    console.error("차수를 고치지 못했어요:", error.code);
+    return {
+      values,
+      errors: { form: "저장하지 못했어요. 잠시 뒤에 다시 시도해 주세요." },
+    };
+  }
+  // 없거나 남의 것이면 DB 권한(RLS)이 막아서 고쳐진 것이 없어요.
+  if (data.length === 0) {
+    return { values, errors: { form: "받은 곳을 찾을 수 없어요." } };
   }
 
   revalidatePath("/", "layout");

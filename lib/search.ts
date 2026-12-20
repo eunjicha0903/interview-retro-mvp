@@ -9,13 +9,13 @@ export type SearchResult = {
   id: string;
   text: string;
   bestAnswer: string | null;
-  sources: { projectName: string; round: number }[];
+  sources: { projectName: string; round: number | null }[];
 };
 
 type MatchRow = { id: string; text: string; best_answer: string | null };
 type SourceRow = {
   question_id: string;
-  round: number;
+  round: number | null;
   projects: { name: string };
 };
 

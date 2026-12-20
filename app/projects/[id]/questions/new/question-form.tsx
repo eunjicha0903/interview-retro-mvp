@@ -1,7 +1,10 @@
 "use client";
 
-import { useActionState, type ReactNode } from "react";
-import { Field } from "@/components/field";
+import { useActionState, useState, type ReactNode } from "react";
+import { BottomBar } from "@/components/bottom-bar";
+import { Field, FieldError } from "@/components/field";
+import { RoundField } from "@/components/round-field";
+import { card, field, mainButton, subButton } from "@/components/styles";
 import { saveQuestion, type QuestionFormState } from "./actions";
 import { CategoryField } from "./category-field";
 
@@ -17,8 +20,6 @@ const initialState: QuestionFormState = {
   errors: {},
 };
 
-const inputStyle = "w-full rounded border px-3 py-2";
-
 export function QuestionForm({
   projectId,
   onTextChange,
@@ -33,70 +34,76 @@ export function QuestionForm({
     saveQuestion.bind(null, projectId),
     initialState,
   );
+  // 꼭 필요한 칸만 먼저 보여 주고, 나머지는 눌러서 펼쳐요.
+  const [open, setOpen] = useState(false);
   const { values, errors } = state;
 
   return (
-    <form action={action} noValidate className="flex flex-col gap-4">
-      <Field label="질문" required error={errors.text}>
-        <textarea
-          name="text"
-          rows={2}
-          defaultValue={values.text}
-          onChange={(event) => onTextChange?.(event.target.value)}
-          className={inputStyle}
-        />
-      </Field>
-      {children}
-      <Field label="차수" required error={errors.round}>
-        <input
-          name="round"
-          type="number"
-          inputMode="numeric"
-          min={1}
-          max={99}
-          placeholder="1"
-          defaultValue={values.round}
-          className={inputStyle}
-        />
-      </Field>
-      <CategoryField value={values.category} error={errors.category} />
-      <Field label="적합한 답변">
-        <textarea
-          name="bestAnswer"
-          rows={5}
-          placeholder="나중에 채워도 돼요"
-          defaultValue={values.bestAnswer}
-          className={inputStyle}
-        />
-      </Field>
-      <Field label="내가 한 답변">
-        <textarea
-          name="myAnswer"
-          rows={3}
-          defaultValue={values.myAnswer}
-          className={inputStyle}
-        />
-      </Field>
-      <Field label="차수 메모">
-        <input
-          name="roundNote"
-          placeholder="예: 직무 면접, 임원 면접"
-          defaultValue={values.roundNote}
-          className={inputStyle}
-        />
-      </Field>
-      {errors.form && (
-        <p className="text-sm text-red-600" role="alert">
-          {errors.form}
-        </p>
-      )}
-      <button
-        type="submit"
-        disabled={pending}
-        className="rounded bg-black px-3 py-2 text-white disabled:opacity-50"
-      >
-        {pending ? "저장 중…" : "저장"}
-      </button>
+    <form
+      action={action}
+      noValidate
+      className="flex flex-1 flex-col gap-10"
+    >
+      <div className={`${card} flex flex-col gap-6`}>
+        <div className="flex flex-col gap-3">
+          <Field label="질문" required error={errors.text}>
+            <textarea
+              name="text"
+              rows={2}
+              placeholder="면접에서 받은 질문을 적어 주세요"
+              defaultValue={values.text}
+              onChange={(event) => onTextChange?.(event.target.value)}
+              className={field}
+            />
+          </Field>
+          {children}
+        </div>
+        <Field label="적합한 답변">
+          <textarea
+            name="bestAnswer"
+            rows={4}
+            placeholder="나중에 채워도 돼요"
+            defaultValue={values.bestAnswer}
+            className={field}
+          />
+        </Field>
+        {open ? (
+          <>
+            <Field label="내가 한 답변">
+              <textarea
+                name="myAnswer"
+                rows={3}
+                defaultValue={values.myAnswer}
+                className={field}
+              />
+            </Field>
+            <CategoryField value={values.category} error={errors.category} />
+            <RoundField
+              value={values.round}
+              note={values.roundNote}
+              error={errors.round}
+            />
+          </>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setOpen(true)}
+            className={`${subButton} w-full`}
+          >
+            더 적기
+          </button>
+        )}
+        <FieldError>{errors.form}</FieldError>
+      </div>
+      <BottomBar>
+        <button
+          type="submit"
+          disabled={pending}
+          className={`${mainButton} flex-1`}
+        >
+          {pending ? "저장 중…" : "저장"}
+        </button>
+      </BottomBar>
     </form>
   );
 }

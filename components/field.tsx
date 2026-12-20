@@ -13,16 +13,39 @@ export function Field({
   children: ReactNode;
 }) {
   return (
-    <label className="flex flex-col gap-1">
-      <span className="text-sm">
-        {label} {required ? "(필수)" : "(선택)"}
-      </span>
+    <label
+      data-invalid={error ? true : undefined}
+      className="group flex flex-col gap-2"
+    >
+      <FieldLabel required={required}>{label}</FieldLabel>
       {children}
-      {error && (
-        <span className="text-sm text-red-600" role="alert">
-          {error}
-        </span>
-      )}
+      <FieldError>{error}</FieldError>
     </label>
+  );
+}
+
+export function FieldLabel({
+  required = false,
+  children,
+}: {
+  required?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <span className="font-semibold">
+      {children}
+      {required && (
+        <span className="ml-2 text-sm font-normal text-sub">필수</span>
+      )}
+    </span>
+  );
+}
+
+export function FieldError({ children }: { children?: string }) {
+  if (!children) return null;
+  return (
+    <span className="text-sm text-error" role="alert">
+      {children}
+    </span>
   );
 }

@@ -1,6 +1,9 @@
 "use client";
 
 import { useActionState } from "react";
+import { Field } from "@/components/field";
+import { ErrorCard } from "@/components/state-card";
+import { card, field, mainButton } from "@/components/styles";
 import { sendLoginLink, type LoginState } from "./actions";
 
 const initialState: LoginState = { status: "idle" };
@@ -10,9 +13,9 @@ export function LoginForm({ linkError }: { linkError: boolean }) {
 
   if (state.status === "sent") {
     return (
-      <div className="rounded border border-green-600 p-4" role="status">
-        <p className="font-semibold">메일을 보냈어요.</p>
-        <p className="mt-1 text-sm">
+      <div className={`${card} py-10 text-center`} role="status">
+        <p className="font-semibold">메일을 보냈어요</p>
+        <p className="mt-2 text-sm break-words text-sub">
           {state.email} 받은편지함에서 가장 최근에 온 로그인 링크를 눌러 주세요.
           링크는 한 번만 쓸 수 있어요.
         </p>
@@ -23,31 +26,25 @@ export function LoginForm({ linkError }: { linkError: boolean }) {
   return (
     <form action={action} className="flex flex-col gap-3">
       {linkError && state.status === "idle" && (
-        <p className="rounded border border-red-600 p-3 text-sm" role="alert">
-          로그인 링크가 만료됐거나 올바르지 않아요. 이메일을 다시 보내 주세요.
-        </p>
+        <ErrorCard text="로그인 링크가 만료됐거나 올바르지 않아요. 이메일을 다시 보내 주세요." />
       )}
-      <label className="flex flex-col gap-1">
-        <span className="text-sm">이메일</span>
-        <input
-          type="email"
-          name="email"
+      <div className={card}>
+        <Field
+          label="이메일"
           required
-          defaultValue={state.status === "error" ? state.email : ""}
-          placeholder="you@example.com"
-          className="rounded border px-3 py-2"
-        />
-      </label>
-      {state.status === "error" && (
-        <p className="text-sm text-red-600" role="alert">
-          {state.message}
-        </p>
-      )}
-      <button
-        type="submit"
-        disabled={pending}
-        className="rounded bg-black px-3 py-2 text-white disabled:opacity-50"
-      >
+          error={state.status === "error" ? state.message : undefined}
+        >
+          <input
+            type="email"
+            name="email"
+            required
+            defaultValue={state.status === "error" ? state.email : ""}
+            placeholder="you@example.com"
+            className={field}
+          />
+        </Field>
+      </div>
+      <button type="submit" disabled={pending} className={mainButton}>
         {pending ? "보내는 중…" : "로그인 링크 받기"}
       </button>
     </form>

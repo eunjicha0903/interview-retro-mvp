@@ -1,12 +1,15 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { checkCategory } from "@/lib/categories";
 import { recordEvent } from "@/lib/events";
 import { getMyProject } from "@/lib/projects";
+import { checkRound } from "@/lib/round";
+import { SAVED_COOKIE } from "@/lib/saved-cookie";
 import { createClient } from "@/lib/supabase/server";
 
 export type QuestionValues = {
@@ -22,8 +25,6 @@ export type QuestionFormState = {
   values: QuestionValues;
   errors: Partial<Record<keyof QuestionValues | "form", string>>;
 };
-
-const REQUIRED = "꼭 적어야 해요.";
 
 // 새 질문 1개와 받은 곳(프로젝트·차수) 1개를 함께 저장해요.
 export async function saveQuestion(
@@ -45,11 +46,9 @@ export async function saveQuestion(
   };
 
   const errors: QuestionFormState["errors"] = {};
-  if (!values.text) errors.text = REQUIRED;
-  if (!values.round) errors.round = REQUIRED;
-  else if (!/^[1-9]\d?$/.test(values.round)) {
-    errors.round = "1, 2, 3처럼 숫자로 적어 주세요.";
-  }
+  if (!values.text) errors.text = "꼭 적어야 해요.";
+  const round = checkRound(values.round); // S15
+  if (round.error) errors.round = round.error;
   const category = checkCategory(values.category); // S3
   if (category.error) errors.category = category.error;
   if (Object.keys(errors).length > 0) return { values, errors };
@@ -67,7 +66,7 @@ export async function saveQuestion(
     p_best_answer: values.bestAnswer || null,
     p_my_answer: values.myAnswer || null,
     p_category: category.value,
-    p_round: Number(values.round),
+    p_round: round.value,
     p_round_note: values.roundNote || null,
   });
 
@@ -80,6 +79,7 @@ export async function saveQuestion(
   }
 
   after(() => recordEvent("질문 저장")); // S14
+  (await cookies()).set(SAVED_COOKIE, "1", { maxAge: 30, sameSite: "lax" });
   revalidatePath("/");
   revalidatePath(`/projects/${project.id}`);
   redirect(`/projects/${project.id}`);

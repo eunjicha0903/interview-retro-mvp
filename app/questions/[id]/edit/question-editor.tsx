@@ -1,11 +1,14 @@
 "use client";
 
-import { useLayoutEffect, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
+import { BackLink } from "@/components/back-link";
+import { subButton } from "@/components/styles";
+import { showToast } from "@/components/toast";
 import type { QuestionDetail } from "@/lib/question-detail";
 import { EditForm } from "./edit-form";
 import { SourceEditor } from "./source-editor";
 
-// S11. 질문 상세(children)에 "질문 고치기"를 더해요.
+// S11. 질문 문장과 상세(children)에 "질문 고치기"를 더해요.
 export function QuestionEditor({
   question,
   children,
@@ -14,44 +17,42 @@ export function QuestionEditor({
   children: ReactNode;
 }) {
   const [editing, setEditing] = useState(false);
-  const [saved, setSaved] = useState(false);
-
-  // 다른 화면에 다녀오면 "저장했어요"가 남아 있지 않게 지워요.
-  useLayoutEffect(() => () => setSaved(false), []);
 
   return (
     <>
       {editing && (
-        <div className="my-4 flex flex-col gap-6">
-          <EditForm
-            question={question}
-            onCancel={() => setEditing(false)}
-            onSaved={() => {
-              setEditing(false);
-              setSaved(true);
-            }}
-          />
+        <EditForm
+          question={question}
+          onCancel={() => setEditing(false)}
+          onSaved={() => {
+            setEditing(false);
+            showToast("질문을 저장했어요");
+          }}
+        >
           <SourceEditor sources={question.sources} />
-        </div>
+        </EditForm>
       )}
       {/* 적합한 답변을 적던 중이어도 사라지지 않게, 지우지 않고 숨겨요. */}
-      <div className={editing ? "hidden" : undefined}>
-        <div className="mt-4 flex items-center justify-end gap-3">
-          {saved && (
-            <p className="text-sm" role="status">
-              질문을 저장했어요.
-            </p>
-          )}
-          <button
-            type="button"
-            onClick={() => {
-              setSaved(false);
-              setEditing(true);
-            }}
-            className="rounded border px-3 py-1 text-sm"
-          >
-            질문 고치기
-          </button>
+      <div className={editing ? "hidden" : "flex flex-1 flex-col gap-10"}>
+        <div className="flex flex-col gap-5">
+          <header className="flex items-center justify-between gap-3">
+            <BackLink />
+            <button
+              type="button"
+              onClick={() => setEditing(true)}
+              className={subButton}
+            >
+              질문 고치기
+            </button>
+          </header>
+          <div>
+            <h1 className="text-xl font-bold break-words whitespace-pre-wrap">
+              {question.text}
+            </h1>
+            {question.category && (
+              <p className="mt-2 text-sm text-sub">{question.category}</p>
+            )}
+          </div>
         </div>
         {children}
       </div>

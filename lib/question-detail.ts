@@ -12,7 +12,7 @@ export type QuestionDetail = {
     id: string;
     projectId: string;
     projectName: string;
-    round: number;
+    round: number | null;
     roundNote: string | null;
   }[];
 };
@@ -25,7 +25,7 @@ type QuestionDetailRow = {
   my_answer: string | null;
   question_sources: {
     id: string;
-    round: number;
+    round: number | null;
     round_note: string | null;
     projects: { id: string; name: string };
   }[];

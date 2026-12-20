@@ -44,7 +44,7 @@ export function LinkableQuestionForm({ projectId }: { projectId: string }) {
         />
       )}
       {/* 예전 질문을 골라도 적던 내용이 사라지지 않게, 지우지 않고 숨겨요. */}
-      <div className={selected ? "hidden" : undefined}>
+      <div className={selected ? "hidden" : "flex flex-1 flex-col"}>
         <QuestionForm projectId={projectId} onTextChange={handleTextChange}>
           <Candidates questions={candidates} onSelect={setSelected} />
         </QuestionForm>

@@ -1,15 +1,19 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { recordEvent } from "@/lib/events";
 import { getMyProject } from "@/lib/projects";
+import { checkRound } from "@/lib/round";
 import {
   getSimilarQuestions,
   type SimilarQuestion,
 } from "@/lib/similar-questions";
+import { SAVED_COOKIE } from "@/lib/saved-cookie";
+import { toPlace } from "@/lib/source-label";
 import { createClient } from "@/lib/supabase/server";
 
 export type LinkValues = { round: string; roundNote: string; myAnswer: string };
@@ -46,10 +50,8 @@ export async function linkQuestion(
     myAnswer: read("myAnswer"),
   };
 
-  if (!values.round) return { values, errors: { round: "꼭 적어야 해요." } };
-  if (!/^[1-9]\d?$/.test(values.round)) {
-    return { values, errors: { round: "1, 2, 3처럼 숫자로 적어 주세요." } };
-  }
+  const round = checkRound(values.round); // S15
+  if (round.error) return { values, errors: { round: round.error } };
 
   const project = await getMyProject(projectId);
   if (!project) {
@@ -61,7 +63,7 @@ export async function linkQuestion(
   const { error } = await supabase.rpc("link_question", {
     p_question_id: questionId,
     p_project_id: project.id,
-    p_round: Number(values.round),
+    p_round: round.value,
     p_round_note: values.roundNote || null,
     // 비워 두면 예전 답변을 그대로 둬요.
     p_my_answer: values.myAnswer || null,
@@ -69,11 +71,10 @@ export async function linkQuestion(
 
   // 23505 = 같은 질문·프로젝트·차수가 이미 있다는 DB 오류 번호
   if (error?.code === "23505") {
+    const place = toPlace({ projectName: project.name, round: round.value });
     return {
       values,
-      errors: {
-        round: `이 질문은 ${project.name} ${values.round}차에 이미 있어요. 차수를 확인해 주세요.`,
-      },
+      errors: { round: `이 질문은 ${place}에 이미 있어요. 차수를 확인해 주세요.` },
     };
   }
   if (error) {
@@ -85,6 +86,7 @@ export async function linkQuestion(
   }
 
   after(() => recordEvent("질문 저장")); // S14
+  (await cookies()).set(SAVED_COOKIE, "1", { maxAge: 30, sameSite: "lax" });
   revalidatePath("/");
   revalidatePath(`/projects/${project.id}`);
   redirect(`/projects/${project.id}`);

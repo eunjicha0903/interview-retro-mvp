@@ -7,16 +7,18 @@ export type QuestionListItem = {
   id: string;
   text: string;
   category: string | null;
-  sources: { id: string; projectName: string; round: number }[];
+  bestAnswer: string | null;
+  sources: { id: string; projectName: string; round: number | null }[];
 };
 
 type QuestionRow = {
   id: string;
   text: string;
   category: string | null;
+  best_answer: string | null;
   question_sources: {
     id: string;
-    round: number;
+    round: number | null;
     projects: { name: string };
   }[];
 };
@@ -36,7 +38,9 @@ export async function getMyQuestions({
   const supabase = await createClient();
   let query = supabase
     .from("questions")
-    .select("id, text, category, question_sources!inner(id, round, projects(name))");
+    .select(
+      "id, text, category, best_answer, question_sources!inner(id, round, projects(name))",
+    );
   if (projectId) query = query.eq("question_sources.project_id", projectId);
   if (category) query = query.eq("category", category); // S8
 
@@ -54,6 +58,7 @@ export async function getMyQuestions({
     id: question.id,
     text: question.text,
     category: question.category,
+    bestAnswer: question.best_answer,
     sources: question.question_sources.map((source) => ({
       id: source.id,
       projectName: source.projects.name,
