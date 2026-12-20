@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { BottomBar } from "@/components/bottom-bar";
 import { mainButton, page } from "@/components/styles";
 import { EditScene, SearchScene, WriteScene } from "./scenes";
 
@@ -48,13 +49,16 @@ export default function LandingPage() {
             면접을 여러 번 보는 취준생을 위한 서비스
           </p>
         </div>
-        <StartButton />
+        {/* 시작하기는 하나만 보여요. PC는 여기, 휴대폰은 화면 아래에 고정해요. */}
+        <div className="hidden md:block">
+          <StartButton />
+        </div>
       </header>
 
       {FEATURES.map((feature) => (
         <section
           key={feature.title}
-          className="grid items-center gap-5 pt-10 md:grid-cols-2 md:gap-10"
+          className="grid items-center gap-5 pt-10 md:grid-cols-2 md:gap-10 md:last-of-type:pb-10"
         >
           <div>
             <p className="text-sm text-sub">{feature.who}</p>
@@ -71,10 +75,14 @@ export default function LandingPage() {
         </section>
       ))}
 
-      <footer className="flex flex-col gap-5 py-10">
-        <p className="font-bold">오늘 본 면접 질문 하나부터 적어 보세요</p>
-        <StartButton />
-      </footer>
+      <div className="contents md:hidden">
+        <p className="pt-10 font-bold">
+          오늘 본 면접 질문 하나부터 적어 보세요
+        </p>
+        <BottomBar>
+          <StartButton />
+        </BottomBar>
+      </div>
     </main>
   );
 }
